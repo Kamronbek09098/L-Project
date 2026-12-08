@@ -38,12 +38,16 @@ export class WordProgressPublicController {
 
   @Get('get-all')
   async getAll(@Req() request: any, @Query() filter: WordProgressFilterDto) {
+    let where: any = { userId: CurrentUserId(request) };
+    if (filter.status) {
+      where = { ...where, status: filter.status };
+    }
+    if (filter.dictionaryId) {
+      where = { ...where, word: { dictionaryId: filter.dictionaryId } };
+    }
+
     const items = await UserWordProgress.find({
-      where: {
-        userId: CurrentUserId(request),
-        status: filter.status,
-        word: filter.dictionaryId ? { dictionaryId: filter.dictionaryId } : undefined,
-      },
+      where: where,
       relations: { word: true },
     });
 
@@ -59,11 +63,13 @@ export class WordProgressPublicController {
 
   @Get('stats')
   async stats(@Req() request: any, @Query() filter: WordProgressFilterDto) {
+    let where: any = { userId: CurrentUserId(request) };
+    if (filter.dictionaryId) {
+      where = { ...where, word: { dictionaryId: filter.dictionaryId } };
+    }
+
     const items = await UserWordProgress.find({
-      where: {
-        userId: CurrentUserId(request),
-        word: filter.dictionaryId ? { dictionaryId: filter.dictionaryId } : undefined,
-      },
+      where: where,
       relations: { word: true },
     });
 
