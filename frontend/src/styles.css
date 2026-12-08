@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #F4F6FB;
+  --card: #FFFFFF;
+  --chip: #EEF1F8;
+  --line: #E2E6F0;
+  --ink: #0A0D1F;
+  --muted: #5B6178;
+}
+
+.dark {
+  --bg: #0A0D1F;
+  --card: #12162B;
+  --chip: #1B2040;
+  --line: #262C4F;
+  --ink: #F4F6FB;
+  --muted: #9AA1C2;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-chip: var(--chip);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-lime: #C6F135;
+  --color-navy: #0A0D1F;
+  --font-sans: Onest, system-ui, sans-serif;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Onest, system-ui, sans-serif;
+  margin: 0;
+}
+
+input, button, select {
+  font-family: inherit;
+}
