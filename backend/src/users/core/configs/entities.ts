@@ -1,0 +1,61 @@
+import { User } from '../../auth/entities/user.entity.js';
+import { Role } from '../../auth/entities/role.entity.js';
+import { Permission } from '../../auth/entities/permission.entity.js';
+import { RolePermission } from '../../auth/entities/role-permission.entity.js';
+import { UserRole } from '../../auth/entities/user-role.entity.js';
+import { UserPermission } from '../../auth/entities/user-permission.entity.js';
+import { Collocation } from '../../vocabulary/entities/collocation.entity.js';
+import { Dictionary } from '../../vocabulary/entities/dictionary.entity.js';
+import { Domain } from '../../vocabulary/entities/domain.entity.js';
+import { Example } from '../../vocabulary/entities/example.entity.js';
+import { Language } from '../../vocabulary/entities/language.entity.js';
+import { MeaningDomain } from '../../vocabulary/entities/meaning-domain.entity.js';
+import { MeaningProperty } from '../../vocabulary/entities/meaning-property.entity.js';
+import { MeaningRelation } from '../../vocabulary/entities/meaning-relation.entity.js';
+import { Meaning } from '../../vocabulary/entities/meaning.entity.js';
+import { PartOfSpeechPropertyCategory } from '../../vocabulary/entities/part-of-speech-property-category.entity.js';
+import { PartOfSpeech } from '../../vocabulary/entities/part-of-speech.entity.js';
+import { PronunciationCategory } from '../../vocabulary/entities/pronunciation-category.entity.js';
+import { Pronunciation } from '../../vocabulary/entities/pronunciation.entity.js';
+import { PropertyCategory } from '../../vocabulary/entities/property-category.entity.js';
+import { Property } from '../../vocabulary/entities/property.entity.js';
+import { RelationRule } from '../../vocabulary/entities/relation-rule.entity.js';
+import { Translation } from '../../vocabulary/entities/translation.entity.js';
+import { UserWordProgress } from '../../vocabulary/entities/user-word-progress.entity.js';
+import { WordListCategory } from '../../vocabulary/entities/word-list-category.entity.js';
+import { WordListItem } from '../../vocabulary/entities/word-list-item.entity.js';
+import { WordList } from '../../vocabulary/entities/word-list.entity.js';
+import { Word } from '../../vocabulary/entities/word.entity.js';
+
+const Entities = [
+  User,
+  Role,
+  Permission,
+  RolePermission,
+  UserRole,
+  UserPermission,
+  Collocation,
+  Dictionary,
+  Domain,
+  Example,
+  Language,
+  MeaningDomain,
+  MeaningProperty,
+  MeaningRelation,
+  Meaning,
+  PartOfSpeechPropertyCategory,
+  PartOfSpeech,
+  PronunciationCategory,
+  Pronunciation,
+  PropertyCategory,
+  Property,
+  RelationRule,
+  Translation,
+  UserWordProgress,
+  WordListCategory,
+  WordListItem,
+  WordList,
+  Word,
+];
+
+export default Entities;
