@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["node", "jest"],
+    "paths": {
+      "@/*": ["../src/*"]
+    },
+    "noEmit": true,
+    "incremental": false
+  },
+  "include": ["../src", "./"],
+  "exclude": ["../src/admins"]
+}

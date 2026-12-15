@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #F5F6FF;
+  --side: #FFFFFF;
+  --card: #FFFFFF;
+  --chip: #EEF0FB;
+  --line: #E1E4F5;
+  --ink: #0A0D1F;
+  --muted: #5B6178;
+  --accent: #4D7C0F;
+  --glow: rgba(124, 108, 255, 0.12);
+}
+
+.dark {
+  --bg: #090C26;
+  --side: #0B0E2B;
+  --card: #141842;
+  --chip: #1D2255;
+  --line: #262C62;
+  --ink: #F4F6FF;
+  --muted: #A9AFD8;
+  --accent: #C6F135;
+  --glow: rgba(70, 60, 200, 0.35);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-side: var(--side);
+  --color-card: var(--card);
+  --color-chip: var(--chip);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-lime: #C6F135;
+  --color-navy: #0A0D1F;
+  --color-violet: #7C6CFF;
+  --font-sans: Onest, system-ui, sans-serif;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Onest, system-ui, sans-serif;
+  margin: 0;
+}
+
+body {
+  background-image: radial-gradient(1200px 520px at 50% -10%, var(--glow), transparent 70%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+input, button, select, textarea {
+  font-family: inherit;
+}
+
+@keyframes fall {
+  from { transform: translateY(-70px); }
+  to { transform: translateY(var(--fall, 420px)); }
+}
+
+@keyframes pop {
+  0% { transform: scale(0.92); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop {
+  animation: pop 0.25s ease-out;
+}

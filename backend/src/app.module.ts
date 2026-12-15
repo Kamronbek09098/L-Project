@@ -1,14 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import TypeormConfig from './core/configs/typeorm.config';
-import { AuthModule } from './features/auth/auth.module';
 import { APP_GUARD } from '@nestjs/core';
-import { AuthorizationGuard } from './core/guards/authorization.guard';
 import { JwtModule } from '@nestjs/jwt';
-import { JwtConfig } from './core/configs/jwt.config';
-import { AuthenticationGuard } from './core/guards/authentication.guard';
 import { CacheModule } from '@nestjs/cache-manager';
-import { VocabularyModule } from './features/vocabulary/vocabulary.module';
+import TypeormConfig from './users/core/configs/typeorm.config.js';
+import { JwtConfig } from './users/core/configs/jwt.config.js';
+import { AuthenticationGuard } from './users/core/guards/authentication.guard.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -18,12 +16,8 @@ import { VocabularyModule } from './features/vocabulary/vocabulary.module';
       isGlobal: true,
       ttl: 1000 * 60 * 30,
     }),
-    AuthModule,
-    VocabularyModule,
+    UsersModule,
   ],
-  providers: [
-    { provide: APP_GUARD, useClass: AuthenticationGuard },
-    { provide: APP_GUARD, useClass: AuthorizationGuard },
-  ],
+  providers: [{ provide: APP_GUARD, useClass: AuthenticationGuard }],
 })
 export class AppModule {}
