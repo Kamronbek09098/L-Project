@@ -8,18 +8,16 @@ const FEATURES = [
     { icon: "refresh", title: "Aqlli takrorlash", text: "So'zlarni baholab takrorlang: qiyinlari tez-tez, osonlari kamroq." },
     { icon: "gamepad", title: "O'yinlar va duel", text: "So'z yomg'iri, Juftini top, detektiv va do'stlar bilan jonli duel." },
     { icon: "cup", title: "Liga va streak", text: "Har hafta XP to'plang, ligada ko'tariling va streakni uzmang." },
-    { icon: "school", title: "O'quv markazlari uchun", text: "Guruhlar, vazifalar va baholar — o'qituvchi va o'quvchi bitta joyda." },
     { icon: "crown", title: "Premium", text: "Payme, Click yoki Uzum orqali qulay to'lov." },
 ];
 
 export default function LandingPage() {
     return <div className="min-h-screen">
-        <header className="mx-auto flex max-w-[1360px] items-center gap-4 px-5 py-5 sm:px-10">
+        <header className="mx-auto flex max-w-[1440px] items-center gap-4 px-5 py-5 sm:px-10">
             <Logo/>
             <nav className="mx-auto hidden gap-8 text-sm font-bold lg:flex">
                 <a href="#features" className="hover:text-accent">Imkoniyatlar</a>
                 <a href="#games" className="hover:text-accent">O'yinlar</a>
-                <a href="#centers" className="hover:text-accent">O'quv markazlari uchun</a>
                 <a href="#premium" className="hover:text-accent">Narxlar</a>
             </nav>
             <span className="flex-1 lg:hidden"/>
@@ -29,7 +27,7 @@ export default function LandingPage() {
         </header>
 
         <main>
-            <section className="mx-auto grid max-w-[1360px] items-center gap-12 px-5 pt-10 pb-20 sm:px-10 lg:grid-cols-[1fr_1.1fr] lg:pt-24">
+            <section className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 pt-10 pb-20 sm:px-10 lg:grid-cols-[1fr_1.1fr] lg:pt-24">
                 <div>
                     <span className="inline-flex items-center gap-2 rounded-full bg-lime/15 px-3 py-1.5 text-xs font-extrabold text-accent">
                         <Icon name="sparkles" size={16}/>O'zbekistonda yaratilgan til yordamchisi
@@ -67,7 +65,7 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            <section id="features" className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-10">
+            <section id="features" className="mx-auto max-w-[1440px] px-5 pb-20 sm:px-10">
                 <h2 className="text-3xl font-extrabold sm:text-4xl">Hammasi bitta ilovada</h2>
                 <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {FEATURES.map(f => <div key={f.title} className="rounded-[24px] border border-line bg-card p-6">
@@ -78,7 +76,7 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            <section id="games" className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-10">
+            <section id="games" className="mx-auto max-w-[1440px] px-5 pb-20 sm:px-10">
                 <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[#3B2FD0] via-[#5B3FE8] to-[#9B4DFF] p-8 text-white sm:p-12">
                     <h2 className="max-w-xl text-3xl font-extrabold sm:text-4xl">O'ynab o'rganing — so'zlar o'zi yodda qoladi</h2>
                     <p className="mt-3 max-w-lg text-white/80">So'z yomg'iri, Juftini top, So'z detektivi va do'stlar bilan jonli duel. Har bir o'yin XP beradi.</p>
@@ -87,17 +85,7 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            <section id="centers" className="mx-auto grid max-w-[1360px] items-center gap-8 px-5 pb-20 sm:px-10 lg:grid-cols-2">
-                <div>
-                    <h2 className="text-3xl font-extrabold sm:text-4xl">O'quv markazlari uchun</h2>
-                    <p className="mt-3 text-lg text-muted">O'qituvchi guruhga vazifa beradi, o'quvchi topshiradi, o'qituvchi baholaydi — natijalar grafikda ko'rinadi.</p>
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                    {["pencil", "headphones", "mic"].map(i => <div key={i} className="grid aspect-square place-items-center rounded-[24px] border border-line bg-card"><Icon name={i} size={64}/></div>)}
-                </div>
-            </section>
-
-            <section id="premium" className="mx-auto max-w-[1360px] px-5 pb-24 sm:px-10">
+            <section id="premium" className="mx-auto max-w-[1440px] px-5 pb-24 sm:px-10">
                 <div className="flex flex-col items-center gap-4 rounded-[32px] border border-line bg-card p-10 text-center">
                     <Icon name="crown" size={72}/>
                     <h2 className="text-3xl font-extrabold">Bepul boshlang, xohlasangiz Premium oling</h2>
@@ -108,7 +96,7 @@ export default function LandingPage() {
         </main>
 
         <footer className="border-t border-line">
-            <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-4 px-5 py-6 text-sm text-muted sm:px-10">
+            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-4 px-5 py-6 text-sm text-muted sm:px-10">
                 <Logo/><span className="flex-1"/>© {new Date().getFullYear()} Tilyor
             </div>
         </footer>

@@ -13,7 +13,10 @@ import { QuizPublicController } from './vocabulary/quiz/quiz.public.controller.j
 import { LeaguePublicController } from './league/league.public.controller.js';
 import { DuelPublicController } from './duel/duel.public.controller.js';
 import { PremiumPublicController } from './premium/premium.public.controller.js';
-import { CenterPublicController } from './center/center.public.controller.js';
+import { AiPublicController } from './ai/ai.public.controller.js';
+import { MistakePublicController } from './ai/mistake.public.controller.js';
+import { ContentPublicController, CoursePublicController, GrammarPublicController } from './learn/learn.public.controller.js';
+import { CommunityPublicController, JournalPublicController, NotificationPublicController, ProfilePublicController } from './learn/social.public.controller.js';
 
 @Module({
   controllers: [
@@ -32,7 +35,15 @@ import { CenterPublicController } from './center/center.public.controller.js';
     LeaguePublicController,
     DuelPublicController,
     PremiumPublicController,
-    CenterPublicController,
+    AiPublicController,
+    MistakePublicController,
+    CoursePublicController,
+    GrammarPublicController,
+    ContentPublicController,
+    CommunityPublicController,
+    JournalPublicController,
+    NotificationPublicController,
+    ProfilePublicController,
   ],
 })
 export class UsersModule {}

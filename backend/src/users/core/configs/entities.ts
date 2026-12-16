@@ -33,11 +33,12 @@ import { Duel } from '../../duel/entities/duel.entity.js';
 import { Plan } from '../../premium/entities/plan.entity.js';
 import { Subscription } from '../../premium/entities/subscription.entity.js';
 import { Payment } from '../../premium/entities/payment.entity.js';
-import { LearningCenter } from '../../center/entities/learning-center.entity.js';
-import { CenterGroup } from '../../center/entities/center-group.entity.js';
-import { GroupMember } from '../../center/entities/group-member.entity.js';
-import { Assignment } from '../../center/entities/assignment.entity.js';
-import { Submission } from '../../center/entities/submission.entity.js';
+import { AiUsage } from '../../ai/entities/ai-usage.entity.js';
+import { Mistake } from '../../ai/entities/mistake.entity.js';
+import { TranslatorHistory } from '../../ai/entities/translator-history.entity.js';
+import { CourseLesson, CourseUnit, LessonProgress, UnitExam } from '../../learn/entities/course.entity.js';
+import { ContentItem, ContentProgress, GrammarTopic } from '../../learn/entities/library.entity.js';
+import { ActivityDay, CommunityComment, CommunityGroup, CommunityGroupMember, CommunityLike, CommunityPost, JournalEntry, Notification, UserProfile } from '../../learn/entities/social.entity.js';
 
 const Entities = [
   User,
@@ -74,11 +75,25 @@ const Entities = [
   Plan,
   Subscription,
   Payment,
-  LearningCenter,
-  CenterGroup,
-  GroupMember,
-  Assignment,
-  Submission,
+  AiUsage,
+  Mistake,
+  TranslatorHistory,
+  CourseUnit,
+  CourseLesson,
+  LessonProgress,
+  UnitExam,
+  GrammarTopic,
+  ContentItem,
+  ContentProgress,
+  CommunityPost,
+  CommunityComment,
+  CommunityLike,
+  CommunityGroup,
+  CommunityGroupMember,
+  JournalEntry,
+  Notification,
+  UserProfile,
+  ActivityDay,
 ];
 
 export default Entities;

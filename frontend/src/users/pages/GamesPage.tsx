@@ -4,13 +4,13 @@ import { api } from "../api";
 import Icon from "../components/Icon";
 import { useMe } from "../components/MeProvider";
 import { Avatar, Card, CardTitle, PageHead, Soon } from "../components/Ui";
-import { type Duel, fullName, type LeagueInfo, number, readRecord } from "../me";
+import { type Duel, fullName, type LeagueInfo, leagueName, number, readRecord } from "../me";
 
 const GAMES = [
     { to: "/games/match", title: "Juftini top", text: "So'z ⇄ tarjima", icon: "puzzle", look: "from-[#6D5BFF] to-[#3B2FD0]" },
-    { to: "/games/detective", title: "So'z detektivi", text: "Ma'noni top", icon: "magnifier", look: "from-[#C026D3] to-[#E11D48]" },
     { to: "", title: "Gap tuzish", text: "Grammatika", icon: "pencil", look: "from-[#F97316] to-[#C2410C]" },
     { to: "", title: "Tingla va yoz", text: "Eshitib yozish", icon: "headphones", look: "from-[#14B8A6] to-[#0E7490]" },
+    { to: "/games/detective", title: "So'z detektivi", text: "Ma'noni top", icon: "magnifier", look: "from-[#C026D3] to-[#E11D48]" },
 ];
 
 export default function GamesPage() {
@@ -47,10 +47,10 @@ export default function GamesPage() {
                     const body = <>
                         <Icon name={g.icon} size={56}/>
                         <span className="flex-1"/>
-                        <span className="flex items-center gap-2 font-extrabold">{g.title}{!g.to && <Soon/>}</span>
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-extrabold">{g.title}{!g.to && <Soon/>}</span>
                         <span className="text-xs text-white/80">{g.text}</span>
                     </>;
-                    const look = `flex min-h-40 flex-col gap-1 rounded-[22px] bg-gradient-to-br p-4 text-white ${g.look}`;
+                    const look = `flex min-h-45 flex-col gap-1 rounded-[22px] bg-gradient-to-br p-4 text-white ${g.look}`;
                     return g.to
                         ? <Link key={g.title} to={g.to} className={`${look} transition hover:-translate-y-1`}>{body}</Link>
                         : <div key={g.title} className={`${look} opacity-50`} aria-disabled="true">{body}</div>;
@@ -73,7 +73,7 @@ export default function GamesPage() {
 
         <aside className="flex flex-col gap-5">
             <Card>
-                <CardTitle>{league?.league ? `${league.league.title} liga` : "Liga"}</CardTitle>
+                <CardTitle>{league?.league ? leagueName(league.league.title) : "Liga"}</CardTitle>
                 <ul className="flex flex-col gap-1">
                     {(league?.members ?? []).slice(0, 5).map(m => <li key={m.user.id} className={`flex items-center gap-3 rounded-xl px-2 py-2 ${m.isMe ? "bg-chip" : ""}`}>
                         <span className="w-5 text-sm font-bold text-muted">{m.rank}</span>

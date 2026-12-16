@@ -4,7 +4,7 @@ import Icon from "../components/Icon";
 import { useMe } from "../components/MeProvider";
 import { Empty, Failure, Loading } from "../components/State";
 import { Avatar, Card, CardTitle, PageHead } from "../components/Ui";
-import { fullName, type LeagueInfo, type MeStats, number } from "../me";
+import { fullName, type LeagueInfo, leagueName, type MeStats, number } from "../me";
 
 function daysToSunday() {
     const day = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tashkent" })).getDay();
@@ -50,8 +50,8 @@ export default function LeaguePage() {
 
     return <div className="grid gap-5 xl:grid-cols-[1fr_300px]">
         <div className="flex min-w-0 flex-col gap-5">
-            <PageHead title={`${info.league.title} liga`}
-                      text={`Haftaning oxirigacha ${days === 0 ? "bugun oxirgi kun" : `${days} kun`}${promoteLine ? ` · top ${promoteLine} ${next!.title} ligaga chiqadi` : ""}`}/>
+            <PageHead title={leagueName(info.league.title)}
+                      text={`Haftaning oxirigacha ${days === 0 ? "bugun oxirgi kun" : `${days} kun`}${promoteLine ? ` · top ${promoteLine} ${leagueName(next!.title)}ga chiqadi` : ""}`}/>
             <section className="overflow-hidden rounded-[22px] border border-line bg-card">
                 {members.length === 0 && <p className="p-5 text-sm text-muted">Hali hech kim yo'q</p>}
                 {members.map((m, i) => <div key={m.user.id}>
@@ -63,7 +63,7 @@ export default function LeaguePage() {
                         <span className="w-24 text-right font-extrabold">{number(m.weeklyXp)} XP</span>
                     </div>
                     {promoteLine > 0 && m.rank === promoteLine && i < members.length - 1 &&
-                        <p className="border-t-2 border-emerald-500 bg-emerald-500/10 px-5 py-1.5 text-xs font-extrabold text-emerald-500">▲ Yuqoridagi {promoteLine} kishi {next!.title} ligaga ko'tariladi</p>}
+                        <p className="border-t-2 border-emerald-500 bg-emerald-500/10 px-5 py-1.5 text-xs font-extrabold text-emerald-500">▲ Yuqoridagi {promoteLine} kishi {leagueName(next!.title)}ga ko'tariladi</p>}
                     {m.rank === demoteFrom && i < members.length - 1 &&
                         <p className="border-t-2 border-rose-500 bg-rose-500/10 px-5 py-1.5 text-xs font-extrabold text-rose-500">▼ Pastdagi {info.demoteCount} kishi quyi ligaga tushadi</p>}
                 </div>)}
@@ -84,7 +84,7 @@ export default function LeaguePage() {
             <Card className="flex items-center gap-3">
                 <Icon name="gem" size={44}/>
                 <div>
-                    <p className="font-extrabold">{next ? `${next.title} liga` : "Eng yuqori liga!"}</p>
+                    <p className="font-extrabold">{next ? leagueName(next.title) : "Eng yuqori liga!"}</p>
                     <p className="text-xs text-muted">
                         {!next ? "Siz eng yuqori ligadasiz" : needed > 0 ? `Keyingi darajaga ${needed} XP yetishmayapti` : mine ? "Siz ko'tarilish zonasidasiz!" : "XP to'plang"}
                     </p>

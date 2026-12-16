@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { useShallow } from "zustand/shallow";
 import { api } from "../api";
 import useAuthStore from "../stores/useAuth";
-import { type Duel, fullName, number } from "../me";
+import { type Duel, fullName, type Notifications, number } from "../me";
 import Icon from "./Icon";
 import Logo from "./Logo";
 import MeProvider, { useMe } from "./MeProvider";
@@ -14,18 +14,17 @@ type Item = { to: string; label: string; icon: string; soon?: boolean; end?: boo
 
 const LINKS: Item[] = [
     { to: "/", label: "Bugun", icon: "house", end: true },
-    { to: "/course", label: "Kurs yo'li", icon: "gradcap", soon: true },
-    { to: "/translator", label: "Tarjimon", icon: "globe", soon: true },
-    { to: "/ai", label: "AI Yor", icon: "robot", soon: true },
+    { to: "/course", label: "Kurs yo'li", icon: "gradcap" },
+    { to: "/translator", label: "Tarjimon", icon: "globe" },
+    { to: "/ai", label: "AI Yor", icon: "robot" },
     { to: "/words", label: "Lug'at", icon: "book" },
     { to: "/lists", label: "So'zlarim", icon: "bookstack" },
     { to: "/review", label: "Takrorlash", icon: "refresh" },
-    { to: "/speaking", label: "Gapirish", icon: "mic", soon: true },
+    { to: "/speaking", label: "Gapirish", icon: "mic" },
     { to: "/games", label: "O'yinlar", icon: "gamepad" },
-    { to: "/content", label: "Kontent", icon: "film", soon: true },
-    { to: "/community", label: "Hamjamiyat", icon: "people", soon: true },
+    { to: "/content", label: "Kontent", icon: "film" },
+    { to: "/community", label: "Hamjamiyat", icon: "people" },
     { to: "/stats", label: "Statistika", icon: "barchart" },
-    { to: "/center", label: "O'quv markazi", icon: "school" },
 ];
 
 const MOBILE: Item[] = [
@@ -38,8 +37,9 @@ const MOBILE: Item[] = [
 function NavItem({ item, onClick }: { item: Item; onClick?: () => void }) {
     if (item.soon) {
         return <span title="Tez orada" aria-disabled="true"
-                     className="flex h-10 cursor-not-allowed items-center gap-3 rounded-[14px] px-3 text-sm font-semibold text-muted opacity-60">
-            <Icon name={item.icon} size={22}/><span className="flex-1">{item.label}</span><Soon label="tez orada"/>
+                     className="flex h-10 cursor-not-allowed items-center gap-3 rounded-[14px] pr-2 pl-3 text-sm font-semibold text-muted opacity-60">
+            <Icon name={item.icon} size={22}/>
+            <span className="flex min-w-0 flex-1 items-center gap-1"><span className="min-w-0 flex-1 truncate">{item.label}</span><Soon label="tez orada" compact/></span>
         </span>;
     }
     return <NavLink to={item.to} end={item.end} onClick={onClick}
@@ -72,30 +72,45 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 function Bell() {
     const [open, setOpen] = useState(false);
     const [invites, setInvites] = useState<Duel[]>([]);
+    const [news, setNews] = useState<Notifications | null>(null);
     const location = useLocation();
 
     useEffect(() => {
+        const load = () => api.get<Notifications>("/notifications").then(r => setNews(r.data)).catch(() => setNews(null));
         api.get<Duel[]>("/duels/get-all")
-            .then(r => setInvites(r.data.filter(d => (d.status === "pending" && d.me === "opponent") || (d.status === "active" && d.myScore === null))))
+            .then(r => setInvites(r.data.filter(d => d.status === "active" && d.myScore === null)))
             .catch(() => setInvites([]));
+        load();
         setOpen(false);
+        window.addEventListener("tilyor:notifications", load);
+        return () => window.removeEventListener("tilyor:notifications", load);
     }, [location.pathname]);
+
+    const unread = (news?.unread ?? 0) + invites.length;
 
     return <div className="relative">
         <button type="button" onClick={() => setOpen(!open)} aria-label="Bildirishnomalar" aria-expanded={open}
                 className="relative grid size-11 cursor-pointer place-items-center rounded-2xl border border-line bg-card hover:bg-chip">
             <Icon name="bell" size={24}/>
-            {invites.length > 0 && <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white">{invites.length}</span>}
+            {unread > 0 && <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white">{unread}</span>}
         </button>
-        {open && <div className="animate-pop absolute right-0 z-40 mt-2 w-72 rounded-2xl border border-line bg-card p-2 shadow-2xl">
-            {invites.length === 0 && <p className="p-3 text-sm text-muted">Yangi bildirishnoma yo'q</p>}
+        {open && <div className="animate-pop absolute right-0 z-40 mt-2 w-80 rounded-2xl border border-line bg-card p-2 shadow-2xl">
+            {unread === 0 && <p className="p-3 text-sm text-muted">Yangi bildirishnoma yo'q</p>}
             {invites.map(d => <Link key={d.id} to="/games/duel" className="flex items-center gap-3 rounded-xl p-2 hover:bg-chip">
                 <Avatar user={d.rival} size={34}/>
                 <span className="min-w-0 flex-1 text-sm">
                     <b>{fullName(d.rival)}</b>
-                    <span className="block text-muted">{d.status === "pending" ? "Sizni duelga chaqirdi" : "Duel sizni kutyapti"}</span>
+                    <span className="block text-muted">Duel sizni kutyapti</span>
                 </span>
             </Link>)}
+            {news?.items.filter(x => !x.read).slice(0, 4).map(x => <Link key={x.key} to={x.link ?? "/notifications"} className="flex items-center gap-3 rounded-xl p-2 hover:bg-chip">
+                <Icon name={x.icon} size={30}/>
+                <span className="min-w-0 flex-1 text-sm">
+                    <b className="block truncate">{x.title}</b>
+                    <span className="block truncate text-muted">{x.text}</span>
+                </span>
+            </Link>)}
+            <Link to="/notifications" className="mt-1 block rounded-xl p-2 text-center text-sm font-bold text-lime hover:bg-chip">Barchasini ko'rish →</Link>
         </div>}
     </div>;
 }
@@ -124,9 +139,10 @@ function Profile() {
                 <p className="truncate font-extrabold">{fullName(me.user)}</p>
                 <p className="truncate text-sm text-muted">@{me.user.username}</p>
             </div>
-            <Link to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-chip">
-                <Icon name="gear" size={20}/>Sozlamalar
-            </Link>
+            {([["/profile", "people", "Profil"], ["/journal", "pencil", "Kundalik"], ["/mistakes", "warning", "Xatolarim"], ["/grammar", "openbook", "Grammatika"], ["/settings", "gear", "Sozlamalar"]] as const).map(([to, icon, label]) =>
+                <Link key={to} to={to} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-chip">
+                    <Icon name={icon} size={20}/>{label}
+                </Link>)}
             <Link to="/league" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-chip">
                 <Icon name="trophy" size={20}/>Liga
             </Link>

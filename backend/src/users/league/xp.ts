@@ -1,5 +1,6 @@
 import { League } from './entities/league.entity.js';
 import { LeagueMember } from './entities/league-member.entity.js';
+import { ActivityDay } from '../learn/entities/social.entity.js';
 
 // Toshkent vaqti bo'yicha bugungi sana: YYYY-MM-DD
 export function Today(): string {
@@ -52,5 +53,13 @@ export async function AwardXp(userId: number, amount: number): Promise<LeagueMem
   member.weeklyXp = member.weeklyXp + amount;
   member.totalXp = member.totalXp + amount;
   await LeagueMember.save(member);
+
+  // Profildagi faollik xaritasi uchun kunlik XP
+  const day = await ActivityDay.findOneBy({ userId: userId, date: today });
+  if (day) {
+    await ActivityDay.getRepository().increment({ id: day.id }, 'xp', amount);
+  } else {
+    await ActivityDay.save(ActivityDay.create({ userId: userId, date: today, xp: amount })).catch(() => ActivityDay.getRepository().increment({ userId: userId, date: today }, 'xp', amount));
+  }
   return member;
 }

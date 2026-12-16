@@ -156,7 +156,7 @@ export default function RainPage() {
         <div className="flex min-w-0 flex-col gap-5">
             <PageHead title="So'z yomg'iri" text="Lug'atdagi so'zlar · 60 soniya · 3 ta hayot"
                       right={<div className="flex gap-2">
-                          <span className="flex h-11 items-center rounded-2xl border border-line bg-card px-4 font-extrabold">0:{String(Math.max(0, time)).padStart(2, "0")} qoldi</span>
+                          <span className="flex h-11 items-center rounded-2xl border border-line bg-card px-4 font-extrabold">{Math.floor(Math.max(0, time) / 60)}:{String(Math.max(0, time) % 60).padStart(2, "0")} qoldi</span>
                           <span className="flex h-11 items-center gap-1.5 rounded-2xl bg-lime px-4 font-extrabold text-navy"><Icon name="star3" size={20}/>{number(score)}</span>
                       </div>}/>
 

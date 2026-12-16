@@ -52,6 +52,7 @@ export function Notice({ text, tone = "error" }: { text: string; tone?: "error" 
     return <p role={tone === "error" ? "alert" : "status"} className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${look}`}>{text}</p>;
 }
 
-export function Soon({ label = "Tez orada" }: { label?: string }) {
-    return <span className="rounded-full bg-chip px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-muted uppercase">{label}</span>;
+export function Soon({ label = "Tez orada", compact = false }: { label?: string; compact?: boolean }) {
+    const size = compact ? "px-1.5 text-[9px]" : "px-2 text-[10px] tracking-wide";
+    return <span className={`shrink-0 rounded-full bg-chip py-0.5 font-extrabold whitespace-nowrap text-muted uppercase ${size}`}>{label}</span>;
 }

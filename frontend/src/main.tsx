@@ -22,10 +22,24 @@ import DetectivePage from "./users/pages/DetectivePage";
 import DuelPage from "./users/pages/DuelPage";
 import LeaguePage from "./users/pages/LeaguePage";
 import StatsPage from "./users/pages/StatsPage";
-import CenterPage from "./users/pages/CenterPage";
 import PremiumPage from "./users/pages/PremiumPage";
 import PaymentPage from "./users/pages/PaymentPage";
 import SettingsPage from "./users/pages/SettingsPage";
+import AiPage from "./users/pages/AiPage";
+import TranslatorPage from "./users/pages/TranslatorPage";
+import MistakesPage from "./users/pages/MistakesPage";
+import CoursePage from "./users/pages/CoursePage";
+import LessonPage from "./users/pages/LessonPage";
+import GrammarPage from "./users/pages/GrammarPage";
+import SpeakingPage from "./users/pages/SpeakingPage";
+import ContentPage from "./users/pages/ContentPage";
+import ReaderPage from "./users/pages/ReaderPage";
+import CommunityPage from "./users/pages/CommunityPage";
+import JournalPage from "./users/pages/JournalPage";
+import NotificationsPage from "./users/pages/NotificationsPage";
+import ProfilePage from "./users/pages/ProfilePage";
+import PublicProfilePage from "./users/pages/PublicProfilePage";
+import GoalsPage from "./users/pages/GoalsPage";
 
 // Bosh sahifa: kirmagan foydalanuvchiga landing, kirganga ilova
 function Root() {
@@ -56,10 +70,26 @@ const router = createBrowserRouter([
             { path: "games/duel", element: <DuelPage/> },
             { path: "league", element: <LeaguePage/> },
             { path: "stats", element: <StatsPage/> },
-            { path: "center", element: <CenterPage/> },
             { path: "premium", element: <PremiumPage/> },
             { path: "premium/pay", element: <PaymentPage/> },
             { path: "settings", element: <SettingsPage/> },
+            { path: "ai", element: <AiPage/> },
+            { path: "translator", element: <TranslatorPage/> },
+            { path: "mistakes", element: <MistakesPage/> },
+            { path: "course", element: <CoursePage/> },
+            { path: "course/lessons/:id", element: <LessonPage/> },
+            { path: "course/exam/:id", element: <LessonPage exam/> },
+            { path: "grammar", element: <GrammarPage/> },
+            { path: "grammar/:slug", element: <GrammarPage/> },
+            { path: "speaking", element: <SpeakingPage/> },
+            { path: "content", element: <ContentPage/> },
+            { path: "content/:id", element: <ReaderPage/> },
+            { path: "community", element: <CommunityPage/> },
+            { path: "journal", element: <JournalPage/> },
+            { path: "notifications", element: <NotificationsPage/> },
+            { path: "profile", element: <ProfilePage/> },
+            { path: "u/:username", element: <PublicProfilePage/> },
+            { path: "goals", element: <GoalsPage/> },
         ],
     },
     { path: "*", element: <Navigate to="/" replace/> },

@@ -127,14 +127,14 @@ export default function ReviewPage() {
                 <Empty icon="bookstack" title="Takrorlash uchun so'z yo'q" text={`Lug'atdan so'zlarni "O'rganyapman" holatiga qo'shing yoki so'z ro'yxati tuzing.`}/>}
 
             {!loading && current && <>
-                <section className="animate-pop grid overflow-hidden rounded-[22px] border border-line bg-card md:grid-cols-[1fr_1.1fr]" key={current.wordId}>
-                    <div className="relative grid min-h-56 place-items-center bg-gradient-to-br from-[#3B2FD0] via-[#5B3FE8] to-[#9B4DFF] text-white">
+                <section className="animate-pop grid overflow-hidden rounded-[22px] border border-line bg-card md:grid-cols-2" key={current.wordId}>
+                    <div className="relative grid min-h-56 place-items-center md:min-h-90 bg-gradient-to-br from-[#3B2FD0] via-[#5B3FE8] to-[#9B4DFF] text-white">
                         <span className="absolute top-4 left-4 rounded-full bg-navy/50 px-3 py-1 text-xs font-extrabold">{fresh ? "Yangi" : "Takrorlash"}</span>
                         <span className="text-[120px] leading-none font-extrabold opacity-90 drop-shadow-xl">{current.word.slice(0, 1).toUpperCase()}</span>
                     </div>
-                    <div className="flex flex-col justify-center gap-4 p-6">
+                    <div className="flex flex-col justify-center gap-4 p-6 md:px-8">
                         <div>
-                            <p className="text-4xl font-extrabold break-words">{current.word}</p>
+                            <p className="text-[44px] leading-tight font-bold break-words">{current.word}</p>
                             <button type="button" onClick={() => speak(current.word)} className="mt-2 cursor-pointer text-sm font-bold text-muted hover:text-ink">🔊 Talaffuz</button>
                         </div>
                         {shown
@@ -145,7 +145,7 @@ export default function ReviewPage() {
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {GRADES.map((g, i) => <button key={g.key} type="button" disabled={!shown || busy} onClick={() => grade(g)}
-                                                  className={`flex cursor-pointer flex-col items-center gap-1 rounded-[18px] border-2 bg-card py-4 transition disabled:cursor-not-allowed disabled:opacity-40 ${g.look}`}>
+                                                  className={`flex cursor-pointer flex-col items-center gap-1 rounded-[18px] border-2 bg-card py-6 transition disabled:cursor-not-allowed disabled:opacity-40 ${g.look}`}>
                         <span className="font-extrabold">{g.label}</span>
                         <span className="text-xs text-muted">{i + 1} · {g.hint}</span>
                     </button>)}

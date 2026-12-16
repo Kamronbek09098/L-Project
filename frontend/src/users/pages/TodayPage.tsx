@@ -4,7 +4,7 @@ import { api } from "../api";
 import Icon from "../components/Icon";
 import { useMe } from "../components/MeProvider";
 import { Avatar, Card, CardTitle } from "../components/Ui";
-import { DAILY_GOAL, type Duel, fullName, type LeagueInfo, type MeStats, number, readDay } from "../me";
+import { DAILY_GOAL, type Duel, fullName, type LeagueInfo, leagueName, type MeStats, number, readDay } from "../me";
 
 const PHRASES = [
     { en: "Break the ice", uz: "Notanish odamlar bilan suhbatni boshlash, \"muzni eritish\"." },
@@ -73,7 +73,7 @@ export default function TodayPage() {
         <div className="flex min-w-0 flex-col gap-5">
             <div>
                 <h1 className="flex items-center gap-2 text-[28px] font-extrabold">{greeting()}, {me?.user.firstName ?? "…"}! <Icon name="wave" size={34}/></h1>
-                <p className="mt-1 text-sm text-muted">Bugungi maqsad: {DAILY_GOAL} XP · {me?.league ? `${me.league.title} liga` : "Liga"}{me?.rank ? `, ${me.rank}-o'rin` : ""}</p>
+                <p className="mt-1 text-sm text-muted">Bugungi maqsad: {DAILY_GOAL} XP · {me?.league ? leagueName(me.league.title) : "Liga"}{me?.rank ? `, ${me.rank}-o'rin` : ""}</p>
             </div>
 
             <div className="grid gap-5 md:grid-cols-[1fr_1.15fr]">
@@ -82,7 +82,7 @@ export default function TodayPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/40 to-navy/10"/>
                     <div className="relative flex h-full flex-col p-5">
                         <span className="w-fit rounded-full bg-white/15 px-3 py-1 text-[11px] font-extrabold tracking-wide uppercase backdrop-blur">Davom eting · Takrorlash</span>
-                        <h2 className="mt-3 text-2xl leading-tight font-extrabold">{toLearn > 0 ? `${toLearn} ta so'z sizni kutyapti` : "Yangi so'zlarni o'rganing"}</h2>
+                        <h2 className="mt-3 text-[28px] leading-tight font-bold">{toLearn > 0 ? `${toLearn} ta so'z sizni kutyapti` : "Yangi so'zlarni o'rganing"}</h2>
                         <p className="mt-1 text-sm text-white/80">{stats ? `${stats.words.mastered} ta o'rganilgan · ${mastered}%` : "Yuklanmoqda…"}</p>
                         <div className="mt-3 h-1.5 w-2/3 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-lime" style={{ width: `${mastered}%` }}/></div>
                         <span className="flex-1"/>
@@ -140,7 +140,7 @@ export default function TodayPage() {
                 <Stat icon="flame" value={`${streak} kun`} label="streak"/>
                 <Stat icon="star3" value={number(me?.totalXp ?? 0)} label="XP"/>
                 <Stat icon="bookstack" value={number(stats?.words.total ?? 0)} label="so'z"/>
-                <Stat icon="cup" value={me?.rank ? `${me.rank}-o'rin` : "—"} label={me?.league ? `${me.league.title} liga` : "Liga"}/>
+                <Stat icon="cup" value={me?.rank ? `${me.rank}-o'rin` : "—"} label={me?.league ? leagueName(me.league.title) : "Liga"}/>
             </div>
         </div>
 
@@ -156,7 +156,7 @@ export default function TodayPage() {
             </Card>
 
             <Card>
-                <CardTitle>{league?.league ? `${league.league.title} liga` : "Liga"}</CardTitle>
+                <CardTitle>{league?.league ? leagueName(league.league.title) : "Liga"}</CardTitle>
                 <ul className="flex flex-col gap-1">
                     {top.map(m => <LeagueLine key={m.user.id} rank={m.rank} me={m.isMe} name={m.isMe ? `${m.user.firstName} (siz)` : m.user.firstName} xp={m.weeklyXp} user={m.user}/>)}
                     {mine && mine.rank > 5 && <LeagueLine rank={mine.rank} me name={`${mine.user.firstName} (siz)`} xp={mine.weeklyXp} user={mine.user}/>}
