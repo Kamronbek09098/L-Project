@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useShallow } from "zustand/shallow";
-import { api } from "../api";
+import { api, endSession } from "../api";
 import useAuthStore from "../stores/useAuth";
 import { type Duel, fullName, type Notifications, number } from "../me";
 import Icon from "./Icon";
@@ -121,7 +121,8 @@ function Profile() {
     const navigate = useNavigate();
     const [open, setOpen] = useState(false);
 
-    const exit = () => {
+    const exit = async () => {
+        await endSession();
         signOut();
         navigate("/", { replace: true });
         window.location.reload();

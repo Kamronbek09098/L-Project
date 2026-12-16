@@ -13,6 +13,7 @@ import { WordList } from '../../vocabulary/entities/word-list.entity.js';
 import { Subscription, SubscriptionStatus } from '../../premium/entities/subscription.entity.js';
 import { Duel, DuelStatus } from '../../duel/entities/duel.entity.js';
 import { LeagueMember } from '../../league/entities/league-member.entity.js';
+import { DeviceSession, DeviceStatus } from '../entities/device-session.entity.js';
 
 export class MeUpdateDto {
   @ApiProperty({ required: false })
@@ -130,6 +131,12 @@ export class MePublicController {
         throw new BadRequestException('Current password is wrong');
       }
       user.password = await bcrypt.hash(payload.newPassword, 10);
+
+      // Parol almashsa, joriy qurilmadan boshqa hamma qurilmalar chiqariladi
+      await DeviceSession.update(
+        { userId: user.id, status: DeviceStatus.Active, ...(request.user.deviceId ? { deviceId: Not(request.user.deviceId) } : {}) },
+        { status: DeviceStatus.Revoked, revokedAt: new Date() },
+      );
     }
 
     user.firstName = payload.firstName ?? user.firstName;

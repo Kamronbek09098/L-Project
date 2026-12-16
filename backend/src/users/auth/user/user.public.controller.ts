@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Controller, Post, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Post, Req, UnauthorizedException } from '@nestjs/common';
+import { OpenDevice } from './devices.js';
 import { Gender, User } from '../entities/user.entity.js';
 import { Role } from '../entities/role.entity.js';
 import { UserRole } from '../entities/user-role.entity.js';
@@ -64,7 +65,7 @@ export class UserPublicController {
 
   // Ro'yxatdan o'tish: yangi foydalanuvchiga "user" roli beriladi
   @Post('sign-up')
-  async signUp(@Body() payload: UserSignUpDto) {
+  async signUp(@Body() payload: UserSignUpDto, @Req() request: any) {
     if (await User.existsBy({ username: payload.login })) {
       throw new BadRequestException('This login is already taken');
     }
@@ -86,11 +87,12 @@ export class UserPublicController {
       await UserRole.save(UserRole.create({ userId: user.id, roleId: role.id }));
     }
 
-    return { accessToken: await this.jwt.signAsync({ id: user.id, type: 'user' }) };
+    const deviceId = await OpenDevice(user.id, request);
+    return { accessToken: await this.jwt.signAsync({ id: user.id, type: 'user', deviceId: deviceId }) };
   }
 
   @Post('sign-in')
-  async signIn(@Body() payload: UserSignInDto) {
+  async signIn(@Body() payload: UserSignInDto, @Req() request: any) {
     const user = await User.findOneBy({ username: payload.login });
     if (!user) {
       throw new UnauthorizedException('Wrong login or password');
@@ -101,7 +103,8 @@ export class UserPublicController {
       throw new UnauthorizedException('Wrong login or password');
     }
 
-    const jwtPayload = { id: user.id, type: 'user' };
+    const deviceId = await OpenDevice(user.id, request);
+    const jwtPayload = { id: user.id, type: 'user', deviceId: deviceId };
     const accessToken = await this.jwt.signAsync(jwtPayload);
 
     return { accessToken: accessToken };

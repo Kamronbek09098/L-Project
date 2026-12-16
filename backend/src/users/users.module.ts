@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { UserPublicController } from './auth/user/user.public.controller.js';
+import { DevicesPublicController } from './auth/user/devices.public.controller.js';
 import { DictionaryPublicController } from './vocabulary/dictionary/dictionary.public.controller.js';
 import { PartOfSpeechPublicController } from './vocabulary/part-of-speech/part-of-speech.public.controller.js';
 import { PropertyCategoryPublicController } from './vocabulary/property-category/property-category.public.controller.js';
@@ -21,6 +22,7 @@ import { CommunityPublicController, JournalPublicController, NotificationPublicC
 @Module({
   controllers: [
     UserPublicController,
+    DevicesPublicController,
     DictionaryPublicController,
     PartOfSpeechPublicController,
     PropertyCategoryPublicController,

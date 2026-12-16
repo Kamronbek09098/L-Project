@@ -4,6 +4,7 @@ import { Permission } from '../../auth/entities/permission.entity.js';
 import { RolePermission } from '../../auth/entities/role-permission.entity.js';
 import { UserRole } from '../../auth/entities/user-role.entity.js';
 import { UserPermission } from '../../auth/entities/user-permission.entity.js';
+import { DeviceSession } from '../../auth/entities/device-session.entity.js';
 import { Collocation } from '../../vocabulary/entities/collocation.entity.js';
 import { Dictionary } from '../../vocabulary/entities/dictionary.entity.js';
 import { Domain } from '../../vocabulary/entities/domain.entity.js';
@@ -47,6 +48,7 @@ const Entities = [
   RolePermission,
   UserRole,
   UserPermission,
+  DeviceSession,
   Collocation,
   Dictionary,
   Domain,

@@ -5,6 +5,7 @@ import { AuthKey } from '../decorators/auth.decorator.js';
 import { RequiresKey } from '../decorators/requires.decorator.js';
 import { UserRole } from '../../auth/entities/user-role.entity.js';
 import { UserPermission } from '../../auth/entities/user-permission.entity.js';
+import { CheckDevice } from '../../auth/user/devices.js';
 
 // Foydalanuvchining roli orqali kelgan ruxsatlari (+ alohida berilganlar − taqiqlanganlar)
 export async function GetUserPermissions(userId: number): Promise<string[]> {
@@ -35,8 +36,9 @@ export class AuthenticationGuard implements CanActivate {
     if (bearer === 'Bearer' && token) {
       try {
         const payload = this.jwt.verify(token);
-        if (payload.type === 'user') {
-          request.user = { id: payload.id };
+        // Chiqarilgan qurilmaning tokeni ishlamaydi (deviceId siz eski tokenlar ham qabul qilinadi)
+        if (payload.type === 'user' && (!payload.deviceId || (await CheckDevice(payload.id, payload.deviceId, request)))) {
+          request.user = { id: payload.id, deviceId: payload.deviceId };
         }
       } catch {}
     }

@@ -64,3 +64,8 @@ export function errorText(error: unknown): string {
     }
     return "Nimadir xato ketdi";
 }
+
+// Joriy qurilmani serverda ham yopadi (token boshqa ishlamaydi), keyin chiqiladi
+export async function endSession() {
+    await api.post("/devices/sign-out").catch(() => undefined);
+}

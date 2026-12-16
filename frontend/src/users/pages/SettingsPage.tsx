@@ -1,7 +1,8 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import Icon from "../components/Icon";
 import { useShallow } from "zustand/shallow";
-import { api, errorText } from "../api";
+import { api, endSession, errorText } from "../api";
 import useAuthStore from "../stores/useAuth";
 import { useMe } from "../components/MeProvider";
 import { Field, ghostButton, inputClass, primaryButton } from "../components/Modal";
@@ -68,7 +69,8 @@ export default function SettingsPage() {
         }
     };
 
-    const exit = () => {
+    const exit = async () => {
+        await endSession();
         signOut();
         navigate("/", { replace: true });
         window.location.reload();
@@ -107,6 +109,15 @@ export default function SettingsPage() {
                 <button type="submit" disabled={saving !== ""} className={`${primaryButton} w-fit`}>{saving === "password" ? "Saqlanmoqda…" : "Parolni yangilash"}</button>
             </form>
         </Card>
+
+        <Link to="/settings/devices" className="flex items-center gap-4 rounded-[22px] border border-line bg-card p-5 transition hover:border-lime">
+            <Icon name="lock" size={40}/>
+            <span className="min-w-0 flex-1">
+                <span className="block font-extrabold">Qurilmalar va xavfsizlik</span>
+                <span className="block text-sm text-muted">Faol seanslar, boshqa qurilmalardan chiqish</span>
+            </span>
+            <span className="text-lg font-bold text-muted">→</span>
+        </Link>
 
         <Card className="flex flex-wrap items-center gap-4">
             <span className="flex-1 font-extrabold">Mavzu (qorong'i / yorug')</span>

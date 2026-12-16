@@ -40,6 +40,7 @@ import NotificationsPage from "./users/pages/NotificationsPage";
 import ProfilePage from "./users/pages/ProfilePage";
 import PublicProfilePage from "./users/pages/PublicProfilePage";
 import GoalsPage from "./users/pages/GoalsPage";
+import DevicesPage from "./users/pages/DevicesPage";
 
 // Bosh sahifa: kirmagan foydalanuvchiga landing, kirganga ilova
 function Root() {
@@ -73,6 +74,7 @@ const router = createBrowserRouter([
             { path: "premium", element: <PremiumPage/> },
             { path: "premium/pay", element: <PaymentPage/> },
             { path: "settings", element: <SettingsPage/> },
+            { path: "settings/devices", element: <DevicesPage/> },
             { path: "ai", element: <AiPage/> },
             { path: "translator", element: <TranslatorPage/> },
             { path: "mistakes", element: <MistakesPage/> },
