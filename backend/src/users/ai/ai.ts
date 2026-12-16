@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, ServiceUnavailableException } from '@nestjs/common';
-import OpenAI from 'openai';
+import { OpenAI } from 'openai';
 import { MoreThanOrEqual } from 'typeorm';
 import { Today } from '../league/xp.js';
 import { Subscription, SubscriptionStatus } from '../premium/entities/subscription.entity.js';
