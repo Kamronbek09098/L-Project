@@ -105,56 +105,71 @@ export function ListPicker({ wordIds, dictionaryId }: { wordIds: number[]; dicti
     </div>;
 
     return <div className="flex flex-col gap-4">
-        {wordIds.length > 1 && <p className="text-sm text-muted"><b className="text-ink">{wordIds.length}</b> ta so'z qaysi ro'yxatga qo'shilsin?</p>}
+        <p className="text-sm text-muted">
+            {wordIds.length > 1 ? <><b className="text-ink">{wordIds.length}</b> ta so'zni</> : "So'zni"} qaysi ro'yxatga qo'shamiz? Ro'yxatni tanlang yoki yangisini yarating.
+        </p>
 
         {error && <p role="alert" className="flex items-center gap-2 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-500">
             <Icon name="warning" size={20}/>{error}
         </p>}
 
-        {groups.map(({ category, lists }) => {
-            const look = categoryLook(category.id);
-            return <section key={category.id}>
-                <h3 className="mb-2 flex items-center gap-2 text-xs font-extrabold tracking-wider text-muted uppercase">
-                    <Icon name={look.icon} size={20}/>{category.title}
-                </h3>
-                <ul className="flex flex-col gap-1.5">
-                    {lists.map(list => {
-                        const state = added.get(list.id);
-                        return <li key={list.id}>
-                            <button type="button" disabled={busy || state !== undefined} onClick={() => add(list)}
-                                    className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-line px-4 py-3 text-left transition hover:border-lime hover:bg-chip disabled:cursor-default disabled:hover:border-line disabled:hover:bg-transparent">
-                                <span className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: look.color }}/>
+        {groups.length > 0 && <div className="-mx-1 flex max-h-[55vh] flex-col gap-3 overflow-y-auto px-1">
+            {groups.map(({ category, lists }) => {
+                const look = categoryLook(category.id);
+                return <section key={category.id} className="overflow-hidden rounded-2xl border border-line">
+                    <header className="flex items-center gap-3 bg-chip/60 px-4 py-3">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: `${look.color}26` }}>
+                            <Icon name={look.icon} size={26}/>
+                        </span>
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-[11px] font-bold tracking-wider text-muted uppercase">Bo'lim</span>
+                            <span className="block truncate font-extrabold">{category.title}</span>
+                        </span>
+                        <span className="shrink-0 text-xs font-bold text-muted">{lists.length} ta ro'yxat</span>
+                    </header>
+
+                    <ul className="flex flex-col divide-y divide-line">
+                        {lists.length === 0 && newList !== category.id &&
+                            <li className="px-4 py-3 text-sm text-muted">Bu bo'limda hali ro'yxat yo'q.</li>}
+                        {lists.map(list => {
+                            const state = added.get(list.id);
+                            return <li key={list.id} className="flex items-center gap-3 px-4 py-3">
+                                <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: look.color }}/>
                                 <span className="min-w-0 flex-1">
                                     <span className="block truncate font-extrabold">{list.title}</span>
-                                    <span className="text-xs text-muted">{list.wordCount} so'z</span>
+                                    <span className="text-xs text-muted">Ro'yxat · {list.wordCount} so'z</span>
                                 </span>
                                 {state
-                                    ? <span className="flex items-center gap-1 text-sm font-bold text-muted"><Icon name="check" size={20}/>{state}</span>
-                                    : <span className="grid size-8 place-items-center rounded-full bg-lime text-lg font-extrabold text-navy">+</span>}
-                            </button>
-                        </li>;
-                    })}
-                    <li>
-                        {newList === category.id
-                            ? <NameForm fields={["Ro'yxat nomi"]} submit="Yaratish va qo'shish" busy={busy}
-                                        onCancel={() => setNewList(null)} onSubmit={([title]) => createList(category, title)}/>
-                            : <button type="button" disabled={busy} onClick={() => setNewList(category.id)}
-                                      className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-line text-sm font-bold text-muted transition hover:border-lime hover:text-ink">
-                                + Shu bo'limda yangi ro'yxat
-                            </button>}
-                    </li>
-                </ul>
-            </section>;
-        })}
+                                    ? <span className="flex items-center gap-1 text-sm font-bold text-emerald-600 dark:text-emerald-400"><Icon name="check" size={20}/>{state}</span>
+                                    : <button type="button" disabled={busy} onClick={() => add(list)}
+                                              className="flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-lime px-3 text-sm font-extrabold text-navy transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60">
+                                        + Qo'shish
+                                    </button>}
+                            </li>;
+                        })}
+                        <li className="px-4 py-3">
+                            {newList === category.id
+                                ? <NameForm fields={[`Yangi ro'yxat nomi (“${category.title}” ichida)`]} submit="Yaratish va qo'shish" busy={busy}
+                                            onCancel={() => setNewList(null)} onSubmit={([title]) => createList(category, title)}/>
+                                : <button type="button" disabled={busy} onClick={() => { setNewList(category.id); setNewCategory(false); }}
+                                          className="cursor-pointer text-sm font-bold text-muted transition hover:text-ink">
+                                    + “{category.title}” ichida yangi ro'yxat
+                                </button>}
+                        </li>
+                    </ul>
+                </section>;
+            })}
+        </div>}
 
         {newCategory
-            ? <section className="rounded-2xl border border-line bg-chip/40 p-4">
-                <h3 className="mb-3 font-extrabold">Yangi bo'lim</h3>
-                <NameForm fields={["Bo'lim nomi, masalan: Essential 1", "Ro'yxat nomi, masalan: Unit 1"]} submit="Yaratish va qo'shish" busy={busy}
+            ? <section className="rounded-2xl border border-lime/60 bg-lime/5 p-4">
+                <h3 className="font-extrabold">Yangi bo'lim va ro'yxat</h3>
+                <p className="mb-3 text-sm text-muted">Bo'lim — ro'yxatlar to'plami, masalan “Essential 1”. Ro'yxat — uning ichidagi so'zlar, masalan “Unit 1”.</p>
+                <NameForm fields={["Bo'lim nomi", "Ro'yxat nomi"]} submit="Yaratish va qo'shish" busy={busy}
                           onCancel={groups.length ? () => setNewCategory(false) : undefined}
                           onSubmit={([categoryTitle, listTitle]) => createCategory(categoryTitle, listTitle)}/>
             </section>
-            : <button type="button" disabled={busy} onClick={() => setNewCategory(true)} className={ghostButton}>+ Yangi bo'lim yaratish</button>}
+            : <button type="button" disabled={busy} onClick={() => { setNewCategory(true); setNewList(null); }} className={ghostButton}>+ Yangi bo'lim yaratish</button>}
     </div>;
 }
 
@@ -170,8 +185,11 @@ function NameForm({ fields, submit, busy, onCancel, onSubmit }: NameFormProps) {
     };
 
     return <form onSubmit={send} className="flex flex-col gap-2">
-        {fields.map((placeholder, i) => <input key={placeholder} autoFocus={i === 0} required maxLength={100} placeholder={placeholder} value={values[i]}
-                                               onChange={e => setValues(values.map((v, j) => j === i ? e.target.value : v))} className={inputClass}/>)}
+        {fields.map((label, i) => <label key={label} className="flex flex-col gap-1">
+            <span className="text-xs font-bold text-muted">{label}</span>
+            <input autoFocus={i === 0} required maxLength={100} value={values[i]}
+                   onChange={e => setValues(values.map((v, j) => j === i ? e.target.value : v))} className={inputClass}/>
+        </label>)}
         <div className="flex justify-end gap-2">
             {onCancel && <button type="button" onClick={onCancel} disabled={busy} className={ghostButton}>Bekor qilish</button>}
             <button type="submit" disabled={busy} className={primaryButton}>{busy ? "Qo'shilmoqda..." : submit}</button>
