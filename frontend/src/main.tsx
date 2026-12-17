@@ -9,7 +9,6 @@ import LoginPage from "./users/pages/LoginPage";
 import WordsPage from "./users/pages/WordsPage";
 import WordPage from "./users/pages/WordPage";
 import ListsPage from "./users/pages/ListsPage";
-import EssentialPage from "./users/pages/EssentialPage";
 import ListPage from "./users/pages/ListPage";
 import LandingPage from "./users/pages/LandingPage";
 import RegisterPage from "./users/pages/RegisterPage";
@@ -61,7 +60,7 @@ const router = createBrowserRouter([
             { path: "words/:id", element: <WordPage/> },
             { path: "lists", element: <ListsPage/> },
             { path: "lists/:id", element: <ListPage/> },
-            { path: "essential", element: <EssentialPage/> },
+            { path: "essential", element: <Navigate to="/words?book=essential" replace/> },
             { path: "progress", element: <Navigate to="/stats#words" replace/> },
             { path: "review", element: <ReviewPage/> },
             { path: "games", element: <GamesPage/> },

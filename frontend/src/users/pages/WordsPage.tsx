@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, errorText } from "../api";
+import EssentialWords from "../components/EssentialWords";
 import Icon from "../components/Icon";
 import { Empty, Failure, Loading } from "../components/State";
 import type { Dictionary, Page, PartOfSpeech, WordItem } from "../types";
@@ -12,6 +13,7 @@ export default function WordsPage() {
     const search = params.get("search") ?? "";
     const dictionaryId = Number(params.get("dictionaryId")) || null;
     const page = Number(params.get("page")) || 1;
+    const essential = params.get("book") === "essential";
 
     const [text, setText] = useState(search);
     const [dictionaries, setDictionaries] = useState<Dictionary[]>([]);
@@ -54,6 +56,7 @@ export default function WordsPage() {
     }, [text]);
 
     useEffect(() => {
+        if (essential) return;
         let active = true;
         setLoading(true);
         setError("");
@@ -66,7 +69,7 @@ export default function WordsPage() {
         return () => {
             active = false;
         };
-    }, [search, dictionaryId, page, reload]);
+    }, [search, dictionaryId, page, reload, essential]);
 
     const dictionaryTitle = (id: number) => dictionaries.find(d => d.id === id)?.title;
 
@@ -76,29 +79,37 @@ export default function WordsPage() {
             <div className="relative flex items-center gap-5">
                 <div className="flex-1">
                     <p className="text-sm font-bold tracking-wider text-lime uppercase">Lug'at</p>
-                    <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Barcha so'zlar</h1>
+                    <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{essential ? "4000 Essential English Words 1" : "Barcha so'zlar"}</h1>
                     <p className="mt-2 text-white/70">
-                        {result ? <>Jami <b className="text-white">{result.totalCount.toLocaleString("uz")}</b> ta so'z</> : "So'zlar yuklanmoqda"}
+                        {essential
+                            ? <><b className="text-white">30</b> unit · <b className="text-white">600</b> so'z · o'zbekcha tarjima va misollar bilan</>
+                            : result ? <>Jami <b className="text-white">{result.totalCount.toLocaleString("uz")}</b> ta so'z</> : "So'zlar yuklanmoqda"}
                     </p>
                 </div>
                 <Icon name="books" size={96} className="hidden sm:block"/>
             </div>
             <label className="relative mt-6 flex h-14 items-center gap-3 rounded-2xl bg-white px-4 text-navy shadow-xl">
                 <Icon name="search" size={28}/>
-                <input value={text} onChange={e => setText(e.target.value)} placeholder="So'z qidirish…" aria-label="So'z qidirish"
+                <input value={text} onChange={e => setText(e.target.value)} placeholder={essential ? "Essential 1 ichidan: inglizcha yoki o'zbekcha" : "So'z qidirish…"} aria-label="So'z qidirish"
                        className="h-full min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none placeholder:text-slate-400"/>
                 {text && <button type="button" onClick={() => setText("")} aria-label="Tozalash"
                                  className="grid size-8 cursor-pointer place-items-center rounded-full bg-slate-100 font-bold">×</button>}
             </label>
         </section>
 
-        {dictionaries.length > 0 && <nav aria-label="Lug'atlar" className="flex flex-wrap gap-2">
-            <Chip active={dictionaryId === null} onClick={() => update({ dictionaryId: null, page: 1 })}>Hammasi</Chip>
-            {dictionaries.map(d => <Chip key={d.id} active={dictionaryId === d.id} onClick={() => update({ dictionaryId: d.id, page: 1 })}>
+        <nav aria-label="Filtr" className="flex flex-wrap gap-2">
+            <Chip active={!essential && dictionaryId === null} onClick={() => update({ book: null, unit: null, dictionaryId: null, page: 1 })}>Barcha so'zlar</Chip>
+            {dictionaries.length > 1 && dictionaries.map(d => <Chip key={d.id} active={!essential && dictionaryId === d.id} onClick={() => update({ book: null, unit: null, dictionaryId: d.id, page: 1 })}>
                 {d.title} <span className="opacity-60">{d.wordCount}</span>
             </Chip>)}
-        </nav>}
+            <Chip active={essential} onClick={() => update({ book: "essential", dictionaryId: null, search: null, page: 1 })}>
+                Essential 1 <span className="opacity-60">600</span>
+            </Chip>
+        </nav>
 
+        {essential && <EssentialWords search={search}/>}
+
+        {!essential && <>
         {loading && !result && <Loading/>}
         {error && <Failure text={error} retry={() => setReload(reload + 1)}/>}
 
@@ -134,6 +145,7 @@ export default function WordsPage() {
                 <span className="px-3 text-sm font-bold text-muted">{result.currentPage} / {result.totalPages}</span>
                 <PageButton disabled={result.nextPage === null} onClick={() => update({ page: result.nextPage })}>Keyingi ›</PageButton>
             </nav>}
+        </>}
         </>}
     </div>;
 }
