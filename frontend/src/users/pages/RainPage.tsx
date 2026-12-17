@@ -84,7 +84,7 @@ export default function RainPage() {
             if (questions.length === 0 || live.current.length >= 6) return;
             const q = questions[pool.current % questions.length];
             pool.current++;
-            put([...live.current, { id: next.current++, q, x: 5 + Math.random() * 65, y: 0, speed: 0.6 + Math.random() * 0.5, bonus: Math.random() < 0.2 }]);
+            put([...live.current, { id: next.current++, q, x: 5 + Math.random() * 65, y: 0, speed: 0.3 + Math.random() * 0.25, bonus: Math.random() < 0.2 }]);
         }, 1700);
         const tick = setInterval(() => {
             const moved = live.current.map(d => ({ ...d, y: d.y + d.speed * 4 }));
