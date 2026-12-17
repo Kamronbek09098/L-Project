@@ -31,8 +31,6 @@ import CoursePage from "./users/pages/CoursePage";
 import LessonPage from "./users/pages/LessonPage";
 import GrammarPage from "./users/pages/GrammarPage";
 import SpeakingPage from "./users/pages/SpeakingPage";
-import ContentPage from "./users/pages/ContentPage";
-import ReaderPage from "./users/pages/ReaderPage";
 import JournalPage from "./users/pages/JournalPage";
 import NotificationsPage from "./users/pages/NotificationsPage";
 import ProfilePage from "./users/pages/ProfilePage";
@@ -83,8 +81,7 @@ const router = createBrowserRouter([
             { path: "grammar", element: <GrammarPage/> },
             { path: "grammar/:slug", element: <GrammarPage/> },
             { path: "speaking", element: <SpeakingPage/> },
-            { path: "content", element: <ContentPage/> },
-            { path: "content/:id", element: <ReaderPage/> },
+            { path: "content/*", element: <Navigate to="/" replace/> },
             { path: "journal", element: <JournalPage/> },
             { path: "notifications", element: <NotificationsPage/> },
             { path: "profile", element: <ProfilePage/> },

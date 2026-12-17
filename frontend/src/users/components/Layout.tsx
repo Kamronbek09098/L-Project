@@ -22,7 +22,6 @@ const LINKS: Item[] = [
     { to: "/review", label: "Takrorlash", icon: "refresh" },
     { to: "/speaking", label: "Gapirish", icon: "mic" },
     { to: "/games", label: "O'yinlar", icon: "gamepad" },
-    { to: "/content", label: "Kontent", icon: "film" },
     { to: "/stats", label: "Statistika", icon: "barchart" },
 ];
 
@@ -174,7 +173,7 @@ function TopBar({ openMenu }: { openMenu: () => void }) {
             </button>
             <form onSubmit={search} role="search" className="hidden h-11 max-w-md flex-1 items-center gap-3 rounded-2xl border border-line bg-card px-3.5 focus-within:border-lime sm:flex">
                 <Icon name="magnifier" size={20}/>
-                <input value={text} onChange={e => setText(e.target.value)} placeholder="So'z, dars yoki kontent qidirish" aria-label="So'z qidirish"
+                <input value={text} onChange={e => setText(e.target.value)} placeholder="So'z yoki dars qidirish" aria-label="So'z qidirish"
                        className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"/>
             </form>
             <span className="flex-1"/>

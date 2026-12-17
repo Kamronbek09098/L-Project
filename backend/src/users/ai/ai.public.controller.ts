@@ -16,7 +16,6 @@ export const SCENES = [
 ];
 
 const LANGUAGES: Record<string, string> = { uz: "O'zbekcha", en: 'English', ru: 'Русский' };
-const TONES: Record<string, string> = { friendly: 'friendly and casual', neutral: 'neutral', formal: 'formal and polite' };
 
 export class ChatTurnDto {
   @ApiProperty({ enum: ['user', 'assistant'] })
@@ -50,17 +49,13 @@ export class TranslateDto {
   @MaxLength(5000)
   text: string;
 
-  @ApiProperty({ enum: Object.keys(LANGUAGES) })
-  @IsIn(Object.keys(LANGUAGES))
+  @ApiProperty({ enum: ['auto', ...Object.keys(LANGUAGES)] })
+  @IsIn(['auto', ...Object.keys(LANGUAGES)])
   source: string;
 
   @ApiProperty({ enum: Object.keys(LANGUAGES) })
   @IsIn(Object.keys(LANGUAGES))
   target: string;
-
-  @ApiProperty({ enum: Object.keys(TONES) })
-  @IsIn(Object.keys(TONES))
-  tone: string;
 }
 
 type ChatAnswer = {
@@ -104,13 +99,14 @@ const CHAT_SCHEMA = {
   },
 };
 
-type TranslateAnswer = { translation: string; explanation: string; variants: { text: string; label: string }[] };
+type TranslateAnswer = { detected: string; translation: string; explanation: string; variants: { text: string; label: string }[] };
 
 const TRANSLATE_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['translation', 'explanation', 'variants'],
+  required: ['detected', 'translation', 'explanation', 'variants'],
   properties: {
+    detected: { type: 'string', enum: ['uz', 'en', 'ru', 'other'], description: 'Language of the source text' },
     translation: { type: 'string' },
     explanation: { type: 'string', description: 'Why it is translated this way, in Uzbek (Latin), 1-3 sentences' },
     variants: {
@@ -169,13 +165,16 @@ export class AiPublicController {
   async translate(@Req() request: any, @Body() payload: TranslateDto) {
     await SpendOne(request.user.id);
     const instructions = [
-      `Translate from ${LANGUAGES[payload.source]} to ${LANGUAGES[payload.target]} in a ${TONES[payload.tone]} tone.`,
+      payload.source === 'auto'
+        ? `Detect the language of the text and translate it to ${LANGUAGES[payload.target]}.`
+        : `Translate from ${LANGUAGES[payload.source]} to ${LANGUAGES[payload.target]}.`,
+      'Keep the meaning, tone and formatting of the original; the result must sound natural to a native speaker.',
       'Give the main translation, up to 3 alternative variants with a one-word Uzbek label each, and a short explanation in Uzbek (Latin script) of the key choices (word order, tense, idioms).',
     ].join('\n');
     const answer = await AskJson<TranslateAnswer>('translation', instructions, [{ role: 'user', content: payload.text }], TRANSLATE_SCHEMA, 1500);
 
     await TranslatorHistory.save(
-      TranslatorHistory.create({ userId: request.user.id, source: payload.source, target: payload.target, text: payload.text.slice(0, 5000), translation: answer.translation }),
+      TranslatorHistory.create({ userId: request.user.id, source: payload.source === 'auto' && answer.detected in LANGUAGES ? answer.detected : payload.source, target: payload.target, text: payload.text.slice(0, 5000), translation: answer.translation }),
     );
     return answer;
   }
