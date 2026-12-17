@@ -10,7 +10,6 @@ import WordsPage from "./users/pages/WordsPage";
 import WordPage from "./users/pages/WordPage";
 import ListsPage from "./users/pages/ListsPage";
 import ListPage from "./users/pages/ListPage";
-import ProgressPage from "./users/pages/ProgressPage";
 import LandingPage from "./users/pages/LandingPage";
 import RegisterPage from "./users/pages/RegisterPage";
 import TodayPage from "./users/pages/TodayPage";
@@ -34,7 +33,6 @@ import GrammarPage from "./users/pages/GrammarPage";
 import SpeakingPage from "./users/pages/SpeakingPage";
 import ContentPage from "./users/pages/ContentPage";
 import ReaderPage from "./users/pages/ReaderPage";
-import CommunityPage from "./users/pages/CommunityPage";
 import JournalPage from "./users/pages/JournalPage";
 import NotificationsPage from "./users/pages/NotificationsPage";
 import ProfilePage from "./users/pages/ProfilePage";
@@ -62,7 +60,7 @@ const router = createBrowserRouter([
             { path: "words/:id", element: <WordPage/> },
             { path: "lists", element: <ListsPage/> },
             { path: "lists/:id", element: <ListPage/> },
-            { path: "progress", element: <ProgressPage/> },
+            { path: "progress", element: <Navigate to="/stats#words" replace/> },
             { path: "review", element: <ReviewPage/> },
             { path: "games", element: <GamesPage/> },
             { path: "games/rain", element: <RainPage/> },
@@ -86,7 +84,6 @@ const router = createBrowserRouter([
             { path: "speaking", element: <SpeakingPage/> },
             { path: "content", element: <ContentPage/> },
             { path: "content/:id", element: <ReaderPage/> },
-            { path: "community", element: <CommunityPage/> },
             { path: "journal", element: <JournalPage/> },
             { path: "notifications", element: <NotificationsPage/> },
             { path: "profile", element: <ProfilePage/> },

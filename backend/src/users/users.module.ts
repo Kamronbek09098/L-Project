@@ -17,7 +17,7 @@ import { PremiumPublicController } from './premium/premium.public.controller.js'
 import { AiPublicController } from './ai/ai.public.controller.js';
 import { MistakePublicController } from './ai/mistake.public.controller.js';
 import { ContentPublicController, CoursePublicController, GrammarPublicController } from './learn/learn.public.controller.js';
-import { CommunityPublicController, JournalPublicController, NotificationPublicController, ProfilePublicController } from './learn/social.public.controller.js';
+import { JournalPublicController, NotificationPublicController, ProfilePublicController } from './learn/social.public.controller.js';
 
 @Module({
   controllers: [
@@ -42,7 +42,6 @@ import { CommunityPublicController, JournalPublicController, NotificationPublicC
     CoursePublicController,
     GrammarPublicController,
     ContentPublicController,
-    CommunityPublicController,
     JournalPublicController,
     NotificationPublicController,
     ProfilePublicController,

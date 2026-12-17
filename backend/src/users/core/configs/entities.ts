@@ -39,7 +39,7 @@ import { Mistake } from '../../ai/entities/mistake.entity.js';
 import { TranslatorHistory } from '../../ai/entities/translator-history.entity.js';
 import { CourseLesson, CourseUnit, LessonProgress, UnitExam } from '../../learn/entities/course.entity.js';
 import { ContentItem, ContentProgress, GrammarTopic } from '../../learn/entities/library.entity.js';
-import { ActivityDay, CommunityComment, CommunityGroup, CommunityGroupMember, CommunityLike, CommunityPost, JournalEntry, Notification, UserProfile } from '../../learn/entities/social.entity.js';
+import { ActivityDay, JournalEntry, Notification, UserProfile } from '../../learn/entities/social.entity.js';
 
 const Entities = [
   User,
@@ -87,11 +87,6 @@ const Entities = [
   GrammarTopic,
   ContentItem,
   ContentProgress,
-  CommunityPost,
-  CommunityComment,
-  CommunityLike,
-  CommunityGroup,
-  CommunityGroupMember,
   JournalEntry,
   Notification,
   UserProfile,

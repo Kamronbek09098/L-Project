@@ -1,6 +1,5 @@
 import { CourseLesson, CourseUnit, type Exercise } from './entities/course.entity.js';
 import { ContentItem, ContentType, type ContentWord, GrammarTopic, type GrammarBody } from './entities/library.entity.js';
-import { CommunityGroup } from './entities/social.entity.js';
 
 // [gap ___ bilan, variantlar, to'g'ri javob tartibi, o'zbekcha ma'nosi]
 type Row = [string, string[], number, string];
@@ -430,14 +429,6 @@ const CONTENT: { title: string; type: ContentType; level: string; minutes: numbe
   },
 ];
 
-const GROUPS = [
-  { title: 'Sayohatchilar', icon: 'plane' },
-  { title: 'IELTS 7+', icon: 'target' },
-  { title: 'Kino klubi', icon: 'film' },
-  { title: 'Kitobxonlar', icon: 'openbook' },
-  { title: 'IT va AI', icon: 'robot' },
-];
-
 let seeded: Promise<void> | null = null;
 
 // Namuna kontent: jadval bo'sh bo'lsa bir marta yuklanadi
@@ -454,9 +445,6 @@ export function SeedLearn(): Promise<void> {
     }
     if (!(await ContentItem.count())) {
       await ContentItem.save(CONTENT.map((x) => ContentItem.create({ ...x, featured: x.featured ?? false })));
-    }
-    if (!(await CommunityGroup.count())) {
-      await CommunityGroup.save(GROUPS.map((x) => CommunityGroup.create({ title: x.title, icon: x.icon })));
     }
   })().catch((error) => {
     seeded = null;

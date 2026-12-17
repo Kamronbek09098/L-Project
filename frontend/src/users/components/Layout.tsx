@@ -23,7 +23,6 @@ const LINKS: Item[] = [
     { to: "/speaking", label: "Gapirish", icon: "mic" },
     { to: "/games", label: "O'yinlar", icon: "gamepad" },
     { to: "/content", label: "Kontent", icon: "film" },
-    { to: "/community", label: "Hamjamiyat", icon: "people" },
     { to: "/stats", label: "Statistika", icon: "barchart" },
 ];
 

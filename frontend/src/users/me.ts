@@ -247,12 +247,6 @@ export type ContentItem = { id: number; title: string; type: ContentType; level:
 export type ContentFull = ContentItem & { body: string; words: ContentWord[] };
 export const CONTENT_LABEL: Record<ContentType, string> = { podcast: "Podkast", video: "Video", article: "Maqola", book: "Kitob" };
 
-export type PostType = "check" | "question";
-export type Post = { id: number; userId: number; type: PostType; text: string; likes: number; comments: number; createdAt: string; user: PublicUser; level: string | null; liked: boolean; mine: boolean };
-export type PostComment = { id: number; text: string; createdAt: string; user: PublicUser };
-export type Group = { id: number; title: string; icon: string; members: number; joined: boolean };
-export type Partner = PublicUser & { level: string | null; goal: string | null };
-
 export type JournalFix = { wrong: string; correct: string; note: string };
 export type JournalEntry = { id: number; topic: string; text: string; corrected: string; fixes: JournalFix[]; words: number; date: string; createdAt: string };
 export type Journal = { topics: string[]; streak: number; totalWords: number; week: { date: string; done: boolean }[]; items: JournalEntry[] };

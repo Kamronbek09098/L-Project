@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errorText } from "../api";
-import Icon from "../components/Icon";
-import { primaryButton } from "../components/Modal";
-import { percent, Ring, STATUS, STATUS_ORDER, StackedBar, StatusPicker } from "../components/Progress";
-import { Empty, Failure, Loading } from "../components/State";
+import Icon from "./Icon";
+import { primaryButton } from "./Modal";
+import { percent, Ring, STATUS, STATUS_ORDER, StackedBar, StatusPicker } from "./Progress";
+import { Empty, Failure, Loading } from "./State";
 import type { Dictionary, LearningStatus, WordProgress } from "../types";
 
-export default function ProgressPage() {
+// Statistika sahifasidagi "So'zlar holati" bo'limi: holatlar, filtr, qidiruv va so'zlar ro'yxati
+export default function WordStatus() {
     const [dictionaries, setDictionaries] = useState<Dictionary[]>([]);
     const [dictionaryId, setDictionaryId] = useState<number | null>(null);
     const [items, setItems] = useState<WordProgress[]>([]);
@@ -61,15 +62,14 @@ export default function ProgressPage() {
     const shown = items.filter(x => (!filter || x.status === filter) && (!search || x.value.toLowerCase().includes(search)));
     const dictionary = dictionaries.find(d => d.id === dictionaryId) ?? (dictionaries.length === 1 ? dictionaries[0] : null);
 
-    return <div className="flex flex-col gap-6">
-        <section className="relative overflow-hidden rounded-[28px] bg-navy p-6 text-white sm:p-8">
+    return <section id="words" className="flex scroll-mt-24 flex-col gap-4">
+        <div className="relative overflow-hidden rounded-[22px] bg-navy p-5 text-white sm:p-6">
             <div className="absolute -top-24 -right-10 size-72 rounded-full bg-lime/20 blur-3xl"/>
             <div className="absolute -bottom-32 left-1/4 size-72 rounded-full bg-violet-600/30 blur-3xl"/>
             <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold tracking-wider text-lime uppercase">Progress</p>
-                    <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Mening so'zlarim</h1>
-                    <p className="mt-2 text-white/70">
+                    <h2 className="text-xl font-extrabold">So'zlar holati</h2>
+                    <p className="mt-1 text-white/70">
                         {dictionary ? `${dictionary.title} · ` : ""}<b className="text-white">{total}</b> ta so'z kuzatilmoqda
                     </p>
                     <div className="mt-6 max-w-md">
@@ -82,14 +82,14 @@ export default function ProgressPage() {
                         </ul>
                     </div>
                 </div>
-                <Ring value={mastered} size={156} stroke={14}>
+                <Ring value={mastered} size={132} stroke={12}>
                     <span>
-                        <b className="block text-4xl leading-none">{mastered}%</b>
+                        <b className="block text-3xl leading-none">{mastered}%</b>
                         <span className="text-xs text-white/60">o'zlashtirildi</span>
                     </span>
                 </Ring>
             </div>
-        </section>
+        </div>
 
         <div className="grid grid-cols-3 gap-3">
             {[...STATUS_ORDER].reverse().map(s => <button key={s} type="button" onClick={() => setFilter(filter === s ? null : s)} aria-pressed={filter === s}
@@ -146,7 +146,7 @@ export default function ProgressPage() {
                     <StatusPicker value={item.status} disabled={busy === item.wordId} onChange={s => changeStatus(item, s)}/>
                 </li>)}
             </ul>)}
-    </div>;
+    </section>;
 }
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
