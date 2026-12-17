@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, errorText } from "../api";
+import { LEVEL_COLORS } from "./levels";
 import { ListPicker } from "./AddToList";
 import Modal, { ghostButton, primaryButton } from "./Modal";
 import { Empty, Failure, Loading } from "./State";
 
-type EssentialWord = { id: number | null; value: string; pos: string; translation: string; example: string; usage: string };
+type EssentialWord = { id: number | null; value: string; pos: string; level: string | null; translation: string; example: string; usage: string };
 type EssentialUnit = { unit: number; words: EssentialWord[] };
 type Essential = { title: string; dictionaryId: number; units: EssentialUnit[] };
 
@@ -120,6 +121,7 @@ function AddButton({ word, onClick }: { word: EssentialWord; onClick: () => void
 }
 
 function WordTitle({ word }: { word: EssentialWord }) {
-    const title = <><b className="text-lg">{word.value}</b> <span className="text-xs font-bold text-muted">{word.pos}</span></>;
+    const title = <><b className="text-lg">{word.value}</b> <span className="text-xs font-bold text-muted">{word.pos}</span>
+        {word.level && <span className={`ml-1 rounded-md px-1.5 py-0.5 text-[11px] font-extrabold ${LEVEL_COLORS[word.level] ?? ""}`}>{word.level}</span>}</>;
     return word.id ? <Link to={`/words/${word.id}`} className="hover:underline">{title}</Link> : <span>{title}</span>;
 }

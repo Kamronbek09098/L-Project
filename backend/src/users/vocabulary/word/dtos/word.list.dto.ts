@@ -15,4 +15,10 @@ export class WordListDto {
 
   @ApiProperty()
   normalizedValue: string;
+
+  @ApiProperty({ nullable: true })
+  level: string | null;
+
+  @ApiProperty({ nullable: true })
+  translation: string | null;
 }

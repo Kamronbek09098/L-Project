@@ -41,7 +41,11 @@ export type WordItem = {
     partOfSpeechId: number;
     value: string;
     normalizedValue: string;
+    level?: string | null;
+    translation?: string | null;
 };
+
+export type Language = { id: number; title: string; nativeTitle: string; shortCode: string };
 
 export type Pronunciation = {
     id: number;

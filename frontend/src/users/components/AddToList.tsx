@@ -29,6 +29,7 @@ export function ListPicker({ wordIds, dictionaryId }: { wordIds: number[]; dicti
     const [error, setError] = useState("");
     const [newList, setNewList] = useState<number | null>(null);
     const [newCategory, setNewCategory] = useState(false);
+    const [selected, setSelected] = useState<Set<number>>(new Set());
 
     useEffect(() => {
         let active = true;
@@ -78,9 +79,24 @@ export function ListPicker({ wordIds, dictionaryId }: { wordIds: number[]; dicti
         }
     };
 
-    const add = (list: WordList) => run(async () => {
-        const count = await fill(list);
-        setGroups(prev => prev && prev.map(g => ({ ...g, lists: g.lists.map(l => l.id === list.id ? { ...l, wordCount: l.wordCount + count } : l) })));
+    const toggle = (id: number) => setSelected(prev => {
+        const next = new Set(prev);
+        if (next.has(id)) next.delete(id); else next.add(id);
+        return next;
+    });
+
+    // Belgilangan barcha ro'yxatlarga birdaniga qo'shadi
+    const addSelected = () => run(async () => {
+        const lists = (groups ?? []).flatMap(g => g.lists).filter(l => selected.has(l.id));
+        for (const list of lists) {
+            const count = await fill(list);
+            setGroups(prev => prev && prev.map(g => ({ ...g, lists: g.lists.map(l => l.id === list.id ? { ...l, wordCount: l.wordCount + count } : l) })));
+            setSelected(prev => {
+                const next = new Set(prev);
+                next.delete(list.id);
+                return next;
+            });
+        }
     });
 
     const createList = (category: WordListCategory, title: string) => run(async () => {
@@ -106,7 +122,7 @@ export function ListPicker({ wordIds, dictionaryId }: { wordIds: number[]; dicti
 
     return <div className="flex flex-col gap-4">
         <p className="text-sm text-muted">
-            {wordIds.length > 1 ? <><b className="text-ink">{wordIds.length}</b> ta so'zni</> : "So'zni"} qaysi ro'yxatga qo'shamiz? Ro'yxatni tanlang yoki yangisini yarating.
+            {wordIds.length > 1 ? <><b className="text-ink">{wordIds.length}</b> ta so'zni</> : "So'zni"} qaysi ro'yxatlarga qo'shamiz? Bir yoki bir nechta ro'yxatni belgilang yoki yangisini yarating.
         </p>
 
         {error && <p role="alert" className="flex items-center gap-2 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-500">
@@ -132,7 +148,9 @@ export function ListPicker({ wordIds, dictionaryId }: { wordIds: number[]; dicti
                             <li className="px-4 py-3 text-sm text-muted">Bu bo'limda hali ro'yxat yo'q.</li>}
                         {lists.map(list => {
                             const state = added.get(list.id);
-                            return <li key={list.id} className="flex items-center gap-3 px-4 py-3">
+                            const checked = selected.has(list.id);
+                            return <li key={list.id}>
+                                <label className={`flex items-center gap-3 px-4 py-3 transition ${state ? "" : "cursor-pointer hover:bg-chip/50"} ${checked ? "bg-lime/10" : ""}`}>
                                 <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: look.color }}/>
                                 <span className="min-w-0 flex-1">
                                     <span className="block truncate font-extrabold">{list.title}</span>
@@ -140,10 +158,9 @@ export function ListPicker({ wordIds, dictionaryId }: { wordIds: number[]; dicti
                                 </span>
                                 {state
                                     ? <span className="flex items-center gap-1 text-sm font-bold text-emerald-600 dark:text-emerald-400"><Icon name="check" size={20}/>{state}</span>
-                                    : <button type="button" disabled={busy} onClick={() => add(list)}
-                                              className="flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-lime px-3 text-sm font-extrabold text-navy transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60">
-                                        + Qo'shish
-                                    </button>}
+                                    : <input type="checkbox" checked={checked} disabled={busy} onChange={() => toggle(list.id)}
+                                             aria-label={`${list.title}: tanlash`} className="size-5 shrink-0 cursor-pointer accent-lime"/>}
+                                </label>
                             </li>;
                         })}
                         <li className="px-4 py-3">
@@ -159,6 +176,10 @@ export function ListPicker({ wordIds, dictionaryId }: { wordIds: number[]; dicti
                 </section>;
             })}
         </div>}
+
+        {selected.size > 0 && <button type="button" disabled={busy} onClick={addSelected} className={primaryButton}>
+            {busy ? "Qo'shilmoqda..." : `Tanlangan ${selected.size} ta ro'yxatga qo'shish`}
+        </button>}
 
         {newCategory
             ? <section className="rounded-2xl border border-lime/60 bg-lime/5 p-4">

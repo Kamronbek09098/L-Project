@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { In } from 'typeorm';
+import { In, Raw } from 'typeorm';
 import { Auth } from '../../core/decorators/auth.decorator.js';
 import { Requires } from '../../core/decorators/requires.decorator.js';
 import { Dictionary } from '../entities/dictionary.entity.js';
@@ -12,6 +12,7 @@ import { Translation } from '../entities/translation.entity.js';
 import { Word } from '../entities/word.entity.js';
 import { ESSENTIAL_UNITS } from './essential.data.js';
 import { ESSENTIAL2_UNITS } from './essential2.data.js';
+import { LEVELS, WORD_LEVEL } from './levels.data.js';
 
 const BOOKS: Record<number, { title: string; units: string[] }> = {
   1: { title: '4000 Essential English Words 1', units: ESSENTIAL_UNITS },
@@ -39,6 +40,11 @@ const ENTRIES: Entry[] = Object.entries(BOOKS).flatMap(([book, { units }]) =>
   ),
 );
 
+// Kitobdagi so'zlar (lug'at filtri uchun)
+export function EssentialKeys(book: number) {
+  return [...new Set(ENTRIES.filter((x) => x.book === book).map((x) => x.key))];
+}
+
 let seeded: Promise<number> | null = null;
 
 // So'zlar lug'atda bo'lmasa bir marta qo'shiladi, lug'at id si qaytadi
@@ -57,6 +63,12 @@ function SeedEssential(): Promise<number> {
 
       const existing = await m.find(Word, { where: { dictionaryId: dictionary.id, normalizedValue: In(ENTRIES.map((x) => x.key)) } });
       const known = new Set(existing.map((x) => x.normalizedValue));
+      // So'zlarning darajasi (A1, A2, ...) faqat o'zgarganlari yoziladi
+      for (const level of Object.keys(LEVELS)) {
+        const keys = [...WORD_LEVEL].filter(([, x]) => x === level).map(([word]) => word);
+        await m.update(Word, { dictionaryId: dictionary.id, normalizedValue: In(keys), level: Raw((a) => `(${a} IS NULL OR ${a} <> :level)`, { level }) }, { level });
+      }
+
       const missing = [...new Map(ENTRIES.filter((x) => !known.has(x.key)).map((x) => [x.key, x])).values()];
       if (!missing.length) return dictionary.id;
 
@@ -67,7 +79,7 @@ function SeedEssential(): Promise<number> {
         parts.set(code, part.id);
       }
 
-      const words = await m.save(missing.map((x) => m.create(Word, { dictionaryId: dictionary.id, partOfSpeechId: parts.get(x.pos)!, value: x.value, normalizedValue: x.key })));
+      const words = await m.save(missing.map((x) => m.create(Word, { dictionaryId: dictionary.id, partOfSpeechId: parts.get(x.pos)!, value: x.value, normalizedValue: x.key, level: WORD_LEVEL.get(x.key) ?? null })));
       const meanings = await m.save(
         missing.map((x, i) => {
           const main = x.translations[0];
@@ -120,6 +132,7 @@ export class EssentialPublicController {
           id: ids.get(x.key) ?? null,
           value: x.value,
           pos: POS[x.pos][1],
+          level: WORD_LEVEL.get(x.key) ?? null,
           translation: x.translations.join(', '),
           example: x.example,
           usage: x.usage,

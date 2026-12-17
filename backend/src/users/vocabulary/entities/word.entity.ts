@@ -31,6 +31,9 @@ export class Word extends BaseEntity {
   @Column({ length: 128 })
   normalizedValue: string;
 
+  @Column({ type: 'varchar', length: 2, nullable: true })
+  level: string | null;
+
   @OneToMany(() => Meaning, (meaning) => meaning.word)
   meanings: Relation<Meaning[]>;
 

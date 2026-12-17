@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { Dictionary } from '../entities/dictionary.entity.js';
+import { Language } from '../entities/language.entity.js';
 import { plainToInstance } from 'class-transformer';
 import { DictionaryListDto } from './dtos/dictionary.list.dto.js';
 import { ApiBearerAuth } from '@nestjs/swagger';
@@ -11,5 +12,10 @@ export class DictionaryPublicController {
   async getAll() {
     const dictionaries = await Dictionary.find();
     return plainToInstance(DictionaryListDto, dictionaries);
+  }
+
+  @Get('languages')
+  async languages() {
+    return Language.find({ order: { id: 'ASC' } });
   }
 }
