@@ -1,9 +1,9 @@
 import { BadRequestException, Body, Controller, Get, Patch, Post, Query, Req, UnauthorizedException } from '@nestjs/common';
 import { ApiBearerAuth, ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsDateString, IsEnum, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { ILike, In, MoreThanOrEqual, Not } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { User } from '../entities/user.entity.js';
+import { Gender, User } from '../entities/user.entity.js';
 import { Requires } from '../../core/decorators/requires.decorator.js';
 import { GetUserPermissions } from '../../core/guards/authentication.guard.js';
 import { AwardXp, CurrentStreak, GetMember, Today } from '../../league/xp.js';
@@ -41,6 +41,22 @@ export class MeUpdateDto {
   @MaxLength(256)
   @IsOptional()
   profileImage?: string;
+
+  @ApiProperty({ required: false })
+  @IsString()
+  @Matches(/^[a-zA-Z0-9_.]{3,64}$/)
+  @IsOptional()
+  username?: string;
+
+  @ApiProperty({ required: false, enum: Gender })
+  @IsEnum(Gender)
+  @IsOptional()
+  gender?: Gender;
+
+  @ApiProperty({ required: false, example: '2005-01-31' })
+  @IsDateString()
+  @IsOptional()
+  birthDate?: string;
 
   @ApiProperty({ required: false })
   @IsString()
@@ -139,6 +155,14 @@ export class MePublicController {
       );
     }
 
+    if (payload.username && payload.username !== user.username) {
+      if (await User.existsBy({ username: payload.username, id: Not(user.id) })) {
+        throw new BadRequestException('Username is already taken');
+      }
+      user.username = payload.username;
+    }
+    user.gender = payload.gender ?? user.gender;
+    user.birthDate = payload.birthDate ?? user.birthDate;
     user.firstName = payload.firstName ?? user.firstName;
     user.lastName = payload.lastName ?? user.lastName;
     user.phoneNumber = payload.phoneNumber ?? user.phoneNumber;

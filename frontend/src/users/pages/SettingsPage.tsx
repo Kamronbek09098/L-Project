@@ -19,6 +19,10 @@ export default function SettingsPage() {
     const [lastName, setLastName] = useState("");
     const [phoneNumber, setPhoneNumber] = useState("");
     const [profileImage, setProfileImage] = useState("");
+    const [username, setUsername] = useState("");
+    const [gender, setGender] = useState<"male" | "female">("male");
+    const [birthDate, setBirthDate] = useState("");
+    const [level, setLevel] = useState("");
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [saving, setSaving] = useState<"" | "profile" | "password">("");
@@ -27,7 +31,10 @@ export default function SettingsPage() {
     const [alerts, setAlerts] = useState<Pick<UserProfile, "reminder" | "duelAlerts"> | null>(null);
 
     useEffect(() => {
-        api.get<MyProfile>("/profile/me").then(r => setAlerts({ reminder: r.data.profile.reminder, duelAlerts: r.data.profile.duelAlerts })).catch(() => {});
+        api.get<MyProfile>("/profile/me").then(r => {
+            setAlerts({ reminder: r.data.profile.reminder, duelAlerts: r.data.profile.duelAlerts });
+            setLevel(r.data.profile.level);
+        }).catch(() => {});
     }, []);
 
     const saveAlerts = async (values: Partial<Pick<UserProfile, "reminder" | "duelAlerts">>) => {
@@ -41,8 +48,23 @@ export default function SettingsPage() {
             setLastName(me.user.lastName);
             setPhoneNumber(me.user.phoneNumber);
             setProfileImage(me.user.profileImage ?? "");
+            setUsername(me.user.username);
+            setGender(me.user.gender);
+            setBirthDate(me.user.birthDate);
         }
     }, [me]);
+
+    const resetProfile = () => {
+        if (!me) return;
+        setFirstName(me.user.firstName);
+        setLastName(me.user.lastName);
+        setPhoneNumber(me.user.phoneNumber);
+        setProfileImage(me.user.profileImage ?? "");
+        setUsername(me.user.username);
+        setGender(me.user.gender);
+        setBirthDate(me.user.birthDate);
+        setMessage(null);
+    };
 
     if (!me) return <Loading/>;
 
@@ -51,11 +73,13 @@ export default function SettingsPage() {
         setSaving("profile");
         setMessage(null);
         try {
-            await api.patch("/me", { firstName: firstName.trim(), lastName: lastName.trim(), phoneNumber: phoneNumber.trim(), profileImage: profileImage.trim() });
+            await api.patch("/me", { firstName: firstName.trim(), lastName: lastName.trim(), phoneNumber: phoneNumber.trim(), profileImage: profileImage.trim(), username: username.trim(), gender, birthDate });
+            if (username.trim() !== me.user.username) localStorage.setItem("tilyor.login", username.trim());
             setMessage({ text: "Saqlandi", tone: "ok", place: "profile" });
             refresh();
         } catch (e) {
-            setMessage({ text: errorText(e), tone: "error", place: "profile" });
+            const text = errorText(e);
+            setMessage({ text: text.includes("already taken") ? "Bu username band" : text.includes("username") ? "Username: 3–64 ta lotin harfi, raqam, _ yoki ." : text, tone: "error", place: "profile" });
         } finally {
             setSaving("");
         }
@@ -116,9 +140,46 @@ export default function SettingsPage() {
                     <Field label="Ism"><input value={firstName} onChange={e => setFirstName(e.target.value)} maxLength={32} required className={inputClass}/></Field>
                     <Field label="Familiya"><input value={lastName} onChange={e => setLastName(e.target.value)} maxLength={32} required className={inputClass}/></Field>
                 </div>
-                <Field label="Telefon"><input value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} pattern="\+?[0-9]{7,15}" className={inputClass}/></Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Username"><input value={username} onChange={e => setUsername(e.target.value)} pattern="[a-zA-Z0-9_.]{3,64}" required className={inputClass}/></Field>
+                    <Field label="Telefon"><input value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} pattern="\+?[0-9]{7,15}" className={inputClass}/></Field>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Jins">
+                        <select value={gender} onChange={e => setGender(e.target.value as "male" | "female")} className={inputClass}>
+                            <option value="female">Ayol</option>
+                            <option value="male">Erkak</option>
+                        </select>
+                    </Field>
+                    <Field label="Tug'ilgan sana"><input type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} max={new Date().toISOString().slice(0, 10)} required className={inputClass}/></Field>
+                </div>
+
+                <div>
+                    <p className="mb-2 text-sm font-bold">Tillar</p>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex items-center gap-3 rounded-2xl bg-chip px-4 py-3">
+                            <Icon name="globe" size={26}/>
+                            <span><b className="block text-sm">Ingliz · {level || "—"}</b><span className="text-xs text-muted">Asosiy til</span></span>
+                        </div>
+                        <Link to="/goals" className="text-sm font-bold text-accent">Darajani o'zgartirish →</Link>
+                        <span className="ml-auto text-xs text-muted" title="Tez kunda">+ Til qo'shish · tez kunda</span>
+                    </div>
+                </div>
+
+                <div>
+                    <p className="mb-2 text-sm font-bold">Ulangan akkauntlar</p>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        {["Google", "Telegram", "Apple"].map(name => <div key={name} className="flex items-center justify-between rounded-2xl bg-chip px-4 py-3">
+                            <b className="text-sm">{name}</b><span className="text-xs text-muted">tez kunda</span>
+                        </div>)}
+                    </div>
+                </div>
+
                 {message?.place === "profile" && <Notice text={message.text} tone={message.tone}/>}
-                <button type="submit" disabled={saving !== ""} className={`${primaryButton} w-fit`}>{saving === "profile" ? "Saqlanmoqda…" : "Saqlash"}</button>
+                <div className="flex justify-end gap-3">
+                    <button type="button" onClick={resetProfile} className={ghostButton}>Bekor qilish</button>
+                    <button type="submit" disabled={saving !== ""} className={primaryButton}>{saving === "profile" ? "Saqlanmoqda…" : "Saqlash"}</button>
+                </div>
             </form>
         </Card>}
 

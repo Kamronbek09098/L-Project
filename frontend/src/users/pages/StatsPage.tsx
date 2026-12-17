@@ -4,7 +4,23 @@ import { api, errorText } from "../api";
 import Icon from "../components/Icon";
 import { Failure, Loading } from "../components/State";
 import { Bar, Card, CardTitle, PageHead } from "../components/Ui";
-import { type MeStats, type MyProfile, number, readDay, DAILY_GOAL } from "../me";
+import { type ContentItem, type Course, type MeStats, type MyProfile, number, readDay, DAILY_GOAL } from "../me";
+
+// Ko'nikmalar haqiqiy ma'lumotdan: kontent, gapirish natijalari, so'zlar va kurs darslari
+function skills(stats: MeStats, course: Course | null, content: ContentItem[] | null) {
+    const avg = (list: number[]) => list.length ? Math.round(list.reduce((s, x) => s + x, 0) / list.length) : null;
+    const part = (types: string[]) => content ? avg(content.filter(x => types.includes(x.type)).map(x => x.progress)) : null;
+    let speaking: number[] = [];
+    try { speaking = Object.values(JSON.parse(localStorage.getItem("tilyor.speaking") || "{}") as Record<string, number[]>).flat(); } catch { /* bo'sh */ }
+    const lessons = course?.units.flatMap(u => u.lessons) ?? [];
+    return [
+        { label: "Tinglash", value: part(["podcast", "video"]), hint: "podkast va videolar" },
+        { label: "Gapirish", value: avg(speaking), hint: "talaffuz aniqligi" },
+        { label: "O'qish", value: part(["article", "book"]), hint: "maqola va kitoblar" },
+        { label: "Lug'at", value: stats.words.total ? Math.round((stats.words.mastered / stats.words.total) * 100) : null, hint: "o'rganilgan so'zlar" },
+        { label: "Grammatika", value: lessons.length ? Math.round((lessons.filter(l => l.status === "done").length / lessons.length) * 100) : null, hint: "kurs darslari" },
+    ];
+}
 
 const PERIODS = [{ days: 7, label: "7 kun" }, { days: 30, label: "30 kun" }, { days: 365, label: "Yil" }];
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -13,6 +29,8 @@ export default function StatsPage() {
     const [stats, setStats] = useState<MeStats | null>(null);
     const [mine, setMine] = useState<MyProfile | null>(null);
     const [period, setPeriod] = useState(30);
+    const [course, setCourse] = useState<Course | null>(null);
+    const [content, setContent] = useState<ContentItem[] | null>(null);
     const [error, setError] = useState("");
     const [reload, setReload] = useState(0);
 
@@ -20,6 +38,8 @@ export default function StatsPage() {
         setError("");
         api.get<MeStats>("/me/stats").then(r => setStats(r.data)).catch(e => setError(errorText(e)));
         api.get<MyProfile>("/profile/me").then(r => setMine(r.data)).catch(() => {});
+        api.get<Course>("/course").then(r => setCourse(r.data)).catch(() => {});
+        api.get<ContentItem[]>("/content").then(r => setContent(r.data)).catch(() => {});
     }, [reload]);
 
     if (error) return <Failure text={error} retry={() => setReload(reload + 1)}/>;
@@ -96,6 +116,18 @@ export default function StatsPage() {
             </Card>
         </div>
 
+        <div className="grid gap-5 lg:grid-cols-2">
+        <Card>
+            <CardTitle>Ko'nikmalar</CardTitle>
+            {skills(stats, course, content).map(s => <div key={s.label} className="mb-3 last:mb-0">
+                <p className="mb-1.5 flex justify-between text-sm font-bold">
+                    <span>{s.label} <span className="font-normal text-muted">· {s.hint}</span></span>
+                    <span>{s.value === null ? "—" : `${s.value}%`}</span>
+                </p>
+                <Bar value={s.value ?? 0} className="bg-lime"/>
+            </div>)}
+        </Card>
+
         {mine && <Card>
             <CardTitle>CEFR yo'li</CardTitle>
             <div className="mt-2 flex items-center">
@@ -110,6 +142,7 @@ export default function StatsPage() {
             <p className="mt-3 text-sm text-muted">Hozirgi daraja: <b className="text-ink">{mine.profile.level}</b>
                 {CEFR.indexOf(mine.profile.level) < CEFR.length - 1 && <> · keyingisi {CEFR[CEFR.indexOf(mine.profile.level) + 1]}</>}</p>
         </Card>}
+        </div>
     </div>;
 }
 
