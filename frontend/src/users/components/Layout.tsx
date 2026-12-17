@@ -19,6 +19,7 @@ const LINKS: Item[] = [
     { to: "/ai", label: "AI Yor", icon: "robot" },
     { to: "/words", label: "Lug'at", icon: "book" },
     { to: "/lists", label: "So'zlarim", icon: "bookstack" },
+    { to: "/essential", label: "Essential 1", icon: "books" },
     { to: "/review", label: "Takrorlash", icon: "refresh" },
     { to: "/speaking", label: "Gapirish", icon: "mic" },
     { to: "/games", label: "O'yinlar", icon: "gamepad" },

@@ -9,6 +9,7 @@ import { CollocationPublicController } from './vocabulary/collocation/collocatio
 import { WordListCategoryPublicController } from './vocabulary/word-list-category/word-list-category.public.controller.js';
 import { WordListPublicController } from './vocabulary/word-list/word-list.public.controller.js';
 import { WordProgressPublicController } from './vocabulary/word-progress/word-progress.public.controller.js';
+import { EssentialPublicController } from './vocabulary/essential/essential.public.controller.js';
 import { MePublicController, UserSearchPublicController } from './auth/user/me.public.controller.js';
 import { QuizPublicController } from './vocabulary/quiz/quiz.public.controller.js';
 import { LeaguePublicController } from './league/league.public.controller.js';
@@ -31,6 +32,7 @@ import { JournalPublicController, NotificationPublicController, ProfilePublicCon
     WordListCategoryPublicController,
     WordListPublicController,
     WordProgressPublicController,
+    EssentialPublicController,
     MePublicController,
     UserSearchPublicController,
     QuizPublicController,
