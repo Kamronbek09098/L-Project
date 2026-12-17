@@ -9,9 +9,7 @@ import { Card, CardTitle, Notice } from "../components/Ui";
 import { money, type Plan } from "../me";
 
 const FEATURES = [
-    { name: "Takrorlash", free: "cheksiz", premium: "cheksiz" },
-    { name: "O'yinlar va duellar", free: "bor", premium: "bor" },
-    { name: "Liga va nishonlar", free: "bor", premium: "bor" },
+    { name: "AI so'rovlari (AI Yor, Tarjimon, Kundalik)", free: "kuniga 20 ta", premium: "cheksiz" },
     { name: "Premium nishoni", free: "—", premium: "✓" },
     { name: "Yangi imkoniyatlar birinchi bo'lib", free: "—", premium: "✓" },
 ];
