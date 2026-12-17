@@ -6,6 +6,7 @@ import { primaryButton } from "../components/Modal";
 import { Failure, Loading } from "../components/State";
 import { Card, CardTitle, PageHead } from "../components/Ui";
 import { awardXp, number, type Question, readRecord, saveRecord } from "../me";
+import GameReport, { type GameAttempt } from "../components/GameReport";
 
 type Drop = { id: number; q: Question; x: number; y: number; speed: number; bonus: boolean };
 
@@ -45,6 +46,7 @@ export default function RainPage() {
     const pool = useRef(0);
     const input = useRef<HTMLInputElement>(null);
     const live = useRef<Drop[]>([]);
+    const [attempts, setAttempts] = useState<GameAttempt[]>([]);
 
     const put = (list: Drop[]) => {
         live.current = list;
@@ -71,6 +73,7 @@ export default function RainPage() {
         setText("");
         setPicked(null);
         setResult(null);
+        setAttempts([]);
         pool.current = 0;
         setState("play");
         setTimeout(() => input.current?.focus(), 50);
@@ -94,6 +97,11 @@ export default function RainPage() {
                 setMissed(m => m + fallen.length);
                 setLives(l => l - fallen.length);
                 setCombo(0);
+                setAttempts(list => [...list, ...fallen.map(d => ({
+                    word: d.q.word,
+                    correct: d.q.options[d.q.answer ?? 0],
+                    answer: "Javob berilmadi",
+                }))]);
                 setPicked(p => fallen.some(d => d.id === p) ? null : p);
             }
         }, 50);
@@ -124,6 +132,11 @@ export default function RainPage() {
         setCorrect(c => c + 1);
         setCombo(c => c + 1);
         put(live.current.filter(d => d.id !== drop.id));
+        setAttempts(list => [...list, {
+            word: drop.q.word,
+            correct: drop.q.options[drop.q.answer ?? 0],
+            answer: drop.q.options[drop.q.answer ?? 0],
+        }]);
         setFlash("ok");
         setTimeout(() => setFlash(null), 250);
     };
@@ -139,13 +152,28 @@ export default function RainPage() {
         if (state !== "play" || !text.trim()) return;
         const drop = live.current.find(d => matches(text, d.q.options[d.q.answer ?? 0]));
         if (drop) hit(drop, true);
-        else fail();
+        else {
+            const first = live.current[0];
+            if (first) setAttempts(list => [...list, {
+                word: first.q.word,
+                correct: first.q.options[first.q.answer ?? 0],
+                answer: text.trim(),
+            }]);
+            fail();
+        }
         setText("");
     };
 
     const choose = (drop: Drop, index: number) => {
         if (index === drop.q.answer) hit(drop, false);
-        else fail();
+        else {
+            setAttempts(list => [...list, {
+                word: drop.q.word,
+                correct: drop.q.options[drop.q.answer ?? 0],
+                answer: drop.q.options[index],
+            }]);
+            fail();
+        }
         setPicked(null);
         input.current?.focus();
     };
@@ -180,16 +208,18 @@ export default function RainPage() {
                 </div>}
 
                 {state !== "play" && <div className="absolute inset-0 z-10 grid place-items-center bg-navy/60 p-6 text-center text-white backdrop-blur-sm">
-                    <div className="animate-pop flex flex-col items-center gap-3">
-                        <Icon name={state === "over" ? "trophy" : "rain"} size={84}/>
-                        <h2 className="text-2xl font-extrabold">{state === "over" ? `${number(score)} ball` : "Tayyormisiz?"}</h2>
-                        <p className="max-w-sm text-white/80">
-                            {state === "over"
-                                ? `${correct} ta to'g'ri · ${missed} ta o'tkazib yuborildi${result ? ` · +${result.xp} XP` : ""}${result?.record ? " · Yangi rekord!" : ""}`
-                                : questions.length === 0 ? "Lug'atda tarjimali so'z yo'q" : "Tushayotgan so'zning tarjimasini yozing va Enter bosing. So'zni bossangiz — variantlar chiqadi."}
-                        </p>
-                        {questions.length > 0 && <button type="button" onClick={start} className={primaryButton}>{state === "over" ? "Yana o'ynash" : "▶ Boshlash"}</button>}
-                    </div>
+                    {state === "over"
+                        ? <div className="max-h-[380px] w-full max-w-2xl overflow-y-auto rounded-[22px]">
+                            <GameReport title={`${number(score)} ball`} source="O'yinlar · So'z yomg'iri"
+                                        score={correct} total={attempts.length || correct} xp={result?.xp} record={result?.record}
+                                        attempts={attempts} replay={start}/>
+                        </div>
+                        : <div className="animate-pop flex flex-col items-center gap-3">
+                            <Icon name="rain" size={84}/>
+                            <h2 className="text-2xl font-extrabold">Tayyormisiz?</h2>
+                            <p className="max-w-sm text-white/80">{questions.length === 0 ? "Lug'atda tarjimali so'z yo'q" : "Tushayotgan so'zning tarjimasini yozing va Enter bosing. So'zni bossangiz — variantlar chiqadi."}</p>
+                            {questions.length > 0 && <button type="button" onClick={start} className={primaryButton}>▶ Boshlash</button>}
+                        </div>}
                 </div>}
 
                 <form onSubmit={submit} className="absolute inset-x-4 bottom-4 z-10 mx-auto flex h-14 max-w-md items-center gap-2 rounded-2xl bg-white p-2 pl-4 text-navy shadow-2xl">

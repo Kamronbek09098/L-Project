@@ -9,6 +9,7 @@ import { Avatar, Card, CardTitle, Notice, PageHead } from "../components/Ui";
 import { type Duel, fullName, type PublicUser, type Question, readDay } from "../me";
 import type { Dictionary } from "../types";
 import { duelText } from "./TodayPage";
+import GameReport from "../components/GameReport";
 
 const SECONDS = 15;
 
@@ -145,19 +146,13 @@ export default function DuelPage() {
             {done && me && <div className="flex flex-col gap-4">
                 <Banner me={me.user} rival={done.duel.rival} left={done.duel.status === "finished" ? duelText(done.duel, me.user.id) : "Raqib o'ynashi kutilmoqda"}
                         myScore={done.score} rivalScore={done.duel.rivalScore}/>
-                <Card>
-                    <CardTitle right={<span className="font-extrabold">{done.score} / {done.total}</span>}>Sizning javoblaringiz</CardTitle>
-                    <ul className="flex flex-col gap-2">
-                        {done.questions.map((q, i) => {
-                            const ok = done.answers[i] === done.correct[i];
-                            return <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
-                                <span className={`grid size-6 place-items-center rounded-full text-xs font-extrabold ${ok ? "bg-emerald-500/20 text-emerald-500" : "bg-rose-500/20 text-rose-500"}`}>{ok ? "✓" : "✗"}</span>
-                                <b>{q.word}</b> — {q.options[done.correct[i]]}
-                                {!ok && done.answers[i] >= 0 && <span className="text-muted line-through">{q.options[done.answers[i]]}</span>}
-                            </li>;
-                        })}
-                    </ul>
-                </Card>
+                <GameReport title="Duel natijasi" source="O'yinlar · Jonli duel"
+                            score={done.score} total={done.total}
+                            attempts={done.questions.map((q, i) => ({
+                                word: q.word,
+                                correct: q.options[done.correct[i]],
+                                answer: done.answers[i] >= 0 ? q.options[done.answers[i]] : "Javob berilmadi",
+                            }))} replay={() => setDone(null)} />
             </div>}
 
             {loading && <Loading/>}

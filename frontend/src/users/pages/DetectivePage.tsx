@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errorText } from "../api";
-import Icon from "../components/Icon";
-import { primaryButton } from "../components/Modal";
 import { Empty, Failure, Loading } from "../components/State";
 import { Bar, Card, CardTitle, PageHead } from "../components/Ui";
 import { awardXp, type Question, readRecord, saveRecord } from "../me";
 import { speak } from "./ReviewPage";
+import GameReport, { type GameAttempt } from "../components/GameReport";
 
 const COUNT = 10;
 const SECONDS = 15;
@@ -21,6 +20,7 @@ export default function DetectivePage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [round, setRound] = useState(0);
+    const [attempts, setAttempts] = useState<GameAttempt[]>([]);
 
     useEffect(() => {
         setLoading(true);
@@ -30,6 +30,7 @@ export default function DetectivePage() {
         setChosen(null);
         setResult(null);
         setLeft(SECONDS);
+        setAttempts([]);
         api.get<Question[]>("/quiz/questions", { params: { source: "dictionary", count: COUNT } })
             .then(r => setQuestions(r.data))
             .catch(e => setError(errorText(e)))
@@ -43,7 +44,9 @@ export default function DetectivePage() {
     const pick = (option: number) => {
         if (!current || chosen !== null) return;
         setChosen(option);
-        setAnswers(list => [...list, option === current.answer]);
+        const ok = option === current.answer;
+        setAnswers(list => [...list, ok]);
+        setAttempts(list => [...list, { word: current.word, correct: current.options[current.answer ?? 0], answer: option >= 0 ? current.options[option] : "Javob berilmadi" }]);
         setTimeout(() => {
             setChosen(null);
             setLeft(SECONDS);
@@ -91,15 +94,9 @@ export default function DetectivePage() {
                 </div>
             </Card>}
 
-            {done && <Card className="animate-pop flex flex-col items-center gap-3 py-10 text-center">
-                <Icon name="trophy" size={80}/>
-                <h2 className="text-2xl font-extrabold">{score} / {questions.length}</h2>
-                <p className="text-muted">{result && `+${result.xp} XP`}{result?.record && " · Yangi rekord!"}</p>
-                <div className="flex gap-3">
-                    <button type="button" onClick={() => setRound(round + 1)} className={primaryButton}>Yana o'ynash</button>
-                    <Link to="/games" className="flex h-11 items-center rounded-2xl border border-line px-5 font-bold hover:bg-chip">O'yinlarga</Link>
-                </div>
-            </Card>}
+            {done && <GameReport title="So'z detektivi natijasi" source="O'yinlar · So'z detektivi"
+                                  score={score} total={questions.length} xp={result?.xp} record={result?.record}
+                                  attempts={attempts} replay={() => setRound(round + 1)} />}
         </div>
         <aside className="flex flex-col gap-5">
             <Card>

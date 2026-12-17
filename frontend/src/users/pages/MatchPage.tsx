@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errorText } from "../api";
-import Icon from "../components/Icon";
-import { primaryButton } from "../components/Modal";
 import { Empty, Failure, Loading } from "../components/State";
 import { Card, CardTitle, PageHead } from "../components/Ui";
 import { awardXp, type Question, readRecord, saveRecord, shuffle } from "../me";
+import GameReport, { type GameAttempt } from "../components/GameReport";
 
 type Tile = { key: string; wordId: number; text: string; side: "word" | "translation" };
 
@@ -23,6 +22,8 @@ export default function MatchPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [round, setRound] = useState(0);
+    const [attempts, setAttempts] = useState<GameAttempt[]>([]);
+    const [wrongAttempts, setWrongAttempts] = useState<GameAttempt[]>([]);
 
     useEffect(() => {
         setLoading(true);
@@ -31,6 +32,8 @@ export default function MatchPage() {
         setPicked(null);
         setMistakes(0);
         setResult(null);
+        setAttempts([]);
+        setWrongAttempts([]);
         api.get<Question[]>("/quiz/questions", { params: { source: "dictionary", count: PAIRS } })
             .then(r => {
                 const unique = r.data.filter((q, i, all) => all.findIndex(x => x.options[x.answer ?? 0] === q.options[q.answer ?? 0]) === i);
@@ -59,6 +62,11 @@ export default function MatchPage() {
         const time = Math.max(1, Math.round((Date.now() - started) / 1000));
         const xp = Math.max(4, 12 - mistakes * 2);
         setResult({ time, record: saveRecord("match", time, false), xp });
+        const report = tiles.filter(t => t.side === "word").map(wordTile => {
+            const translation = tiles.find(t => t.wordId === wordTile.wordId && t.side === "translation");
+            return { word: wordTile.text, correct: translation?.text ?? "", answer: solved.includes(wordTile.wordId) ? translation?.text : "" };
+        }).filter(x => x.correct);
+        setAttempts([...report, ...wrongAttempts]);
         awardXp(xp, "game", "match").catch(() => undefined);
     }, [done]);
 
@@ -72,6 +80,11 @@ export default function MatchPage() {
             setSolved([...solved, tile.wordId]);
         } else {
             setMistakes(mistakes + 1);
+            setWrongAttempts(list => [...list, {
+                word: picked.text,
+                correct: tiles.find(t => t.wordId === picked.wordId && t.side === "translation")?.text ?? "",
+                answer: tile.text,
+            }]);
             setWrong([picked.key, tile.key]);
             setTimeout(() => setWrong([]), 600);
         }
@@ -98,15 +111,9 @@ export default function MatchPage() {
                 })}
             </div>}
 
-            {done && <Card className="animate-pop flex flex-col items-center gap-3 py-10 text-center">
-                <Icon name="trophy" size={80}/>
-                <h2 className="text-2xl font-extrabold">{result?.time ?? seconds} soniyada!</h2>
-                <p className="text-muted">{mistakes} ta xato{result && ` · +${result.xp} XP`}{result?.record && " · Yangi rekord!"}</p>
-                <div className="flex gap-3">
-                    <button type="button" onClick={() => setRound(round + 1)} className={primaryButton}>Yana o'ynash</button>
-                    <Link to="/games" className="flex h-11 items-center rounded-2xl border border-line px-5 font-bold hover:bg-chip">O'yinlarga</Link>
-                </div>
-            </Card>}
+            {done && <GameReport title={`Juftini top natijasi · ${result?.time ?? seconds} soniya`} source="O'yinlar · Juftini top"
+                                 score={pairs - mistakes} total={pairs} xp={result?.xp} record={result?.record}
+                                 attempts={attempts} replay={() => setRound(round + 1)} />}
         </div>
         <aside className="flex flex-col gap-5">
             <Card>
