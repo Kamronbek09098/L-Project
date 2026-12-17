@@ -116,13 +116,12 @@ export function ListPicker({ wordIds, dictionaryId }: { wordIds: number[]; dicti
         {groups.length > 0 && <div className="-mx-1 flex max-h-[55vh] flex-col gap-3 overflow-y-auto px-1">
             {groups.map(({ category, lists }) => {
                 const look = categoryLook(category.id);
-                return <section key={category.id} className="overflow-hidden rounded-2xl border border-line">
+                return <section key={category.id} className="shrink-0 overflow-hidden rounded-2xl border border-line">
                     <header className="flex items-center gap-3 bg-chip/60 px-4 py-3">
                         <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: `${look.color}26` }}>
                             <Icon name={look.icon} size={26}/>
                         </span>
                         <span className="min-w-0 flex-1">
-                            <span className="block text-[11px] font-bold tracking-wider text-muted uppercase">Bo'lim</span>
                             <span className="block truncate font-extrabold">{category.title}</span>
                         </span>
                         <span className="shrink-0 text-xs font-bold text-muted">{lists.length} ta ro'yxat</span>
