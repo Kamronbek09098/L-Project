@@ -170,7 +170,7 @@ export class ProfilePublicController {
   async me(@Req() request: any) {
     const userId = request.user.id;
     const since = new Date(`${Today()}T00:00:00Z`);
-    since.setUTCDate(since.getUTCDate() - 140);
+    since.setUTCDate(since.getUTCDate() - 365);
     const activity = await ActivityDay.find({ where: { userId, date: MoreThanOrEqual(since.toISOString().slice(0, 10)) }, order: { date: 'ASC' } });
     return { profile: await Profile(userId), summary: await Summary(userId), activity: activity.map((x) => ({ date: x.date, xp: x.xp })) };
   }

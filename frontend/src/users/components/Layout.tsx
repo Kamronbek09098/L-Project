@@ -60,7 +60,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               className="relative mt-4 overflow-hidden rounded-[18px] bg-gradient-to-br from-[#4B3BE0] to-[#9B4DFF] p-3.5 text-white transition hover:brightness-110">
             <Icon name="crown" size={34} className="absolute top-2.5 right-2.5"/>
             <p className="font-extrabold">Premium</p>
-            <p className="mt-1 pr-8 text-xs text-white/80">{me?.premium ? `Faol · ${me.premium.endDate} gacha` : "Cheksiz o'yinlar va duellar"}</p>
+            <p className="mt-1 pr-8 text-xs text-white/80">{me?.premium ? `Faol · ${me.premium.endDate} gacha` : "Cheksiz AI Yor va oflayn rejim"}</p>
         </Link>
         <NavLink to="/settings" onClick={onNavigate}
                  className={({ isActive }) => `mt-2 flex h-10 items-center gap-3 rounded-[14px] px-3 text-sm font-semibold transition ${isActive ? "bg-chip" : "hover:bg-chip"}`}>
@@ -175,7 +175,7 @@ function TopBar({ openMenu }: { openMenu: () => void }) {
             </button>
             <form onSubmit={search} role="search" className="hidden h-11 max-w-md flex-1 items-center gap-3 rounded-2xl border border-line bg-card px-3.5 focus-within:border-lime sm:flex">
                 <Icon name="magnifier" size={20}/>
-                <input value={text} onChange={e => setText(e.target.value)} placeholder="So'z qidirish…" aria-label="So'z qidirish"
+                <input value={text} onChange={e => setText(e.target.value)} placeholder="So'z, dars yoki kontent qidirish" aria-label="So'z qidirish"
                        className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"/>
             </form>
             <span className="flex-1"/>

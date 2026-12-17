@@ -4,16 +4,22 @@ import { api, errorText } from "../api";
 import Icon from "../components/Icon";
 import { Failure, Loading } from "../components/State";
 import { Bar, Card, CardTitle, PageHead } from "../components/Ui";
-import { type MeStats, number, readDay, DAILY_GOAL } from "../me";
+import { type MeStats, type MyProfile, number, readDay, DAILY_GOAL } from "../me";
+
+const PERIODS = [{ days: 7, label: "7 kun" }, { days: 30, label: "30 kun" }, { days: 365, label: "Yil" }];
+const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 export default function StatsPage() {
     const [stats, setStats] = useState<MeStats | null>(null);
+    const [mine, setMine] = useState<MyProfile | null>(null);
+    const [period, setPeriod] = useState(30);
     const [error, setError] = useState("");
     const [reload, setReload] = useState(0);
 
     useEffect(() => {
         setError("");
         api.get<MeStats>("/me/stats").then(r => setStats(r.data)).catch(e => setError(errorText(e)));
+        api.get<MyProfile>("/profile/me").then(r => setMine(r.data)).catch(() => {});
     }, [reload]);
 
     if (error) return <Failure text={error} retry={() => setReload(reload + 1)}/>;
@@ -35,6 +41,17 @@ export default function StatsPage() {
             <Big icon="check" value={`${pct(words.mastered)}%`} label="o'rganilgan"/>
             <Big icon="star3" value={number(stats.totalXp)} label={`XP · bu hafta ${number(stats.weeklyXp)}`}/>
         </div>
+
+        <Card>
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+                <CardTitle>Kunlik faollik (XP)</CardTitle>
+                <div className="ml-auto flex w-fit gap-1 rounded-2xl bg-chip p-1">
+                    {PERIODS.map(p => <button key={p.days} onClick={() => setPeriod(p.days)}
+                                              className={`rounded-xl px-3 py-1.5 text-sm font-bold ${period === p.days ? "bg-lime text-navy" : "text-muted hover:text-ink"}`}>{p.label}</button>)}
+                </div>
+            </div>
+            <Activity activity={mine?.activity ?? []} days={period}/>
+        </Card>
 
         <Card>
             <CardTitle>Lug'atlar bo'yicha so'zlar</CardTitle>
@@ -78,7 +95,43 @@ export default function StatsPage() {
                 </div>
             </Card>
         </div>
+
+        {mine && <Card>
+            <CardTitle>CEFR yo'li</CardTitle>
+            <div className="mt-2 flex items-center">
+                {CEFR.map((level, i) => {
+                    const at = Math.max(0, CEFR.indexOf(mine.profile.level));
+                    return <div key={level} className="flex flex-1 items-center last:flex-none">
+                        <span className={`grid size-10 place-items-center rounded-full text-xs font-extrabold ${i < at ? "bg-lime text-navy" : i === at ? "bg-violet text-white ring-4 ring-violet/30" : "bg-chip text-muted"}`}>{level}</span>
+                        {i < CEFR.length - 1 && <i className={`mx-1 h-1 flex-1 rounded-full ${i < at ? "bg-lime" : "bg-chip"}`}/>}
+                    </div>;
+                })}
+            </div>
+            <p className="mt-3 text-sm text-muted">Hozirgi daraja: <b className="text-ink">{mine.profile.level}</b>
+                {CEFR.indexOf(mine.profile.level) < CEFR.length - 1 && <> · keyingisi {CEFR[CEFR.indexOf(mine.profile.level) + 1]}</>}</p>
+        </Card>}
     </div>;
+}
+
+function Activity({ activity, days }: { activity: MyProfile["activity"]; days: number }) {
+    const map = new Map(activity.map(x => [x.date, x.xp]));
+    const list: { date: string; xp: number }[] = [];
+    for (let i = days - 1; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        list.push({ date: key, xp: map.get(key) ?? 0 });
+    }
+    const max = Math.max(1, ...list.map(x => x.xp));
+    const total = list.reduce((s, x) => s + x.xp, 0);
+    return <>
+        <div className="flex h-40 items-end gap-[2px]">
+            {list.map(x => <div key={x.date} title={`${x.date} · ${x.xp} XP`}
+                                className={`flex-1 rounded-t-md ${x.xp ? "bg-violet" : "bg-chip"}`}
+                                style={{ height: `${Math.max(4, (x.xp / max) * 100)}%` }}/>)}
+        </div>
+        <p className="mt-3 text-xs text-muted">Jami {number(total)} XP · faol kunlar: {list.filter(x => x.xp).length} / {days}</p>
+    </>;
 }
 
 function Big({ icon, value, label }: { icon: string; value: string; label: string }) {
