@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api, errorText } from "../api";
 import Icon from "../components/Icon";
 import { primaryButton } from "../components/Modal";
+import SayCheck from "../components/SayCheck";
 import { Empty, Failure, Loading } from "../components/State";
 import { Bar, Card, CardTitle, Notice, PageHead } from "../components/Ui";
 import { awardXp, type MeStats, type Question } from "../me";
@@ -137,6 +138,7 @@ export default function ReviewPage() {
                             <p className="text-[44px] leading-tight font-bold break-words">{current.word}</p>
                             <button type="button" onClick={() => speak(current.word)} className="mt-2 cursor-pointer text-sm font-bold text-muted hover:text-ink">🔊 Talaffuz</button>
                         </div>
+                        <SayCheck word={current.word}/>
                         {shown
                             ? <p className="animate-pop rounded-2xl bg-chip px-4 py-3 text-xl font-extrabold">{current.options[current.answer ?? 0]}</p>
                             : <button type="button" onClick={() => setShown(true)} className={primaryButton}>Javobni ko'rish</button>}
