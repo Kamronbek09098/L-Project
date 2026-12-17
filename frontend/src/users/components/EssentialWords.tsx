@@ -9,8 +9,8 @@ type EssentialWord = { id: number | null; value: string; pos: string; translatio
 type EssentialUnit = { unit: number; words: EssentialWord[] };
 type Essential = { title: string; dictionaryId: number; units: EssentialUnit[] };
 
-// Lug'at sahifasidagi "Essential 1" filtri: 30 bo'lim, tarjima va misollar
-export default function EssentialWords({ search }: { search: string }) {
+// Lug'at sahifasidagi "Essential 1/2" filtri: 30 bo'lim, tarjima va misollar
+export default function EssentialWords({ book, search }: { book: number; search: string }) {
     const [data, setData] = useState<Essential | null>(null);
     const [error, setError] = useState("");
     const [reload, setReload] = useState(0);
@@ -28,13 +28,13 @@ export default function EssentialWords({ search }: { search: string }) {
     useEffect(() => {
         let active = true;
         setError("");
-        api.get<Essential>("/essential")
+        api.get<Essential>("/essential", { params: { book } })
             .then(r => active && setData(r.data))
             .catch(e => active && setError(errorText(e)));
         return () => {
             active = false;
         };
-    }, [reload]);
+    }, [reload, book]);
 
     if (error) return <Failure text={error} retry={() => setReload(reload + 1)}/>;
     if (!data) return <Loading/>;
@@ -52,10 +52,10 @@ export default function EssentialWords({ search }: { search: string }) {
     </Modal>;
 
     if (query) {
-        if (found.length === 0) return <Empty icon="search" title="Hech narsa topilmadi" text={`Essential 1 da "${search}" so'zi yo'q`}/>;
+        if (found.length === 0) return <Empty icon="search" title="Hech narsa topilmadi" text={`Essential ${book} da "${search}" so'zi yo'q`}/>;
         return <section className="overflow-hidden rounded-3xl border border-line bg-card">
             {modal}
-            <h2 className="p-5 text-lg font-extrabold">Essential 1 dan topildi · {found.length}</h2>
+            <h2 className="p-5 text-lg font-extrabold">Essential {book} dan topildi · {found.length}</h2>
             <ul className="flex flex-col divide-y divide-line border-t border-line">
                 {found.map(w => <li key={`${w.unit}-${w.value}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
                     <span className="w-full sm:w-56"><WordTitle word={w}/></span>

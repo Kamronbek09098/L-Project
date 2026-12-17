@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { In } from 'typeorm';
 import { Auth } from '../../core/decorators/auth.decorator.js';
@@ -11,8 +11,12 @@ import { PartOfSpeech } from '../entities/part-of-speech.entity.js';
 import { Translation } from '../entities/translation.entity.js';
 import { Word } from '../entities/word.entity.js';
 import { ESSENTIAL_UNITS } from './essential.data.js';
+import { ESSENTIAL2_UNITS } from './essential2.data.js';
 
-const BOOK = '4000 Essential English Words 1';
+const BOOKS: Record<number, { title: string; units: string[] }> = {
+  1: { title: '4000 Essential English Words 1', units: ESSENTIAL_UNITS },
+  2: { title: '4000 Essential English Words 2', units: ESSENTIAL2_UNITS },
+};
 
 const POS: Record<string, [string, string]> = {
   n: ['Ot', 'n.'],
@@ -24,13 +28,15 @@ const POS: Record<string, [string, string]> = {
   conj: ["Bog'lovchi", 'conj.'],
 };
 
-type Entry = { unit: number; value: string; key: string; pos: string; translations: string[]; example: string; usage: string };
+type Entry = { book: number; unit: number; value: string; key: string; pos: string; translations: string[]; example: string; usage: string };
 
-const ENTRIES: Entry[] = ESSENTIAL_UNITS.flatMap((text, i) =>
-  text.split('\n').map((line) => {
-    const [value, pos, translations, example, usage] = line.split('|').map((x) => x.trim());
-    return { unit: i + 1, value, key: value.toLowerCase(), pos, translations: translations.split(',').map((x) => x.trim()), example, usage };
-  }),
+const ENTRIES: Entry[] = Object.entries(BOOKS).flatMap(([book, { units }]) =>
+  units.flatMap((text, i) =>
+    text.split('\n').map((line) => {
+      const [value, pos, translations, example, usage] = line.split('|').map((x) => x.trim());
+      return { book: Number(book), unit: i + 1, value, key: value.toLowerCase(), pos: pos === 'aux' ? 'v' : pos, translations: translations.split(',').map((x) => x.trim()), example, usage };
+    }),
+  ),
 );
 
 let seeded: Promise<number> | null = null;
@@ -51,7 +57,7 @@ function SeedEssential(): Promise<number> {
 
       const existing = await m.find(Word, { where: { dictionaryId: dictionary.id, normalizedValue: In(ENTRIES.map((x) => x.key)) } });
       const known = new Set(existing.map((x) => x.normalizedValue));
-      const missing = ENTRIES.filter((x) => !known.has(x.key));
+      const missing = [...new Map(ENTRIES.filter((x) => !known.has(x.key)).map((x) => [x.key, x])).values()];
       if (!missing.length) return dictionary.id;
 
       const parts = new Map<string, number>();
@@ -99,16 +105,18 @@ export class EssentialPublicController {
   @Get()
   @Requires('word-list:get-all')
   @Auth()
-  async getAll() {
+  async getAll(@Query('book') book?: string) {
+    const number = BOOKS[Number(book)] ? Number(book) : 1;
     const dictionaryId = await SeedEssential();
     const ids = await UnitWords(dictionaryId);
 
     return {
-      title: BOOK,
+      book: number,
+      title: BOOKS[number].title,
       dictionaryId,
-      units: ESSENTIAL_UNITS.map((_, i) => ({
+      units: BOOKS[number].units.map((_, i) => ({
         unit: i + 1,
-        words: ENTRIES.filter((x) => x.unit === i + 1).map((x) => ({
+        words: ENTRIES.filter((x) => x.book === number && x.unit === i + 1).map((x) => ({
           id: ids.get(x.key) ?? null,
           value: x.value,
           pos: POS[x.pos][1],

@@ -13,7 +13,8 @@ export default function WordsPage() {
     const search = params.get("search") ?? "";
     const dictionaryId = Number(params.get("dictionaryId")) || null;
     const page = Number(params.get("page")) || 1;
-    const essential = params.get("book") === "essential";
+    const book = params.get("book") === "essential2" ? 2 : params.get("book") === "essential" ? 1 : 0;
+    const essential = book > 0;
 
     const [text, setText] = useState(search);
     const [dictionaries, setDictionaries] = useState<Dictionary[]>([]);
@@ -79,7 +80,7 @@ export default function WordsPage() {
             <div className="relative flex items-center gap-5">
                 <div className="flex-1">
                     <p className="text-sm font-bold tracking-wider text-lime uppercase">Lug'at</p>
-                    <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{essential ? "4000 Essential English Words 1" : "Barcha so'zlar"}</h1>
+                    <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{essential ? `4000 Essential English Words ${book}` : "Barcha so'zlar"}</h1>
                     <p className="mt-2 text-white/70">
                         {essential
                             ? <><b className="text-white">30</b> unit · <b className="text-white">600</b> so'z · o'zbekcha tarjima va misollar bilan</>
@@ -90,7 +91,7 @@ export default function WordsPage() {
             </div>
             <label className="relative mt-6 flex h-14 items-center gap-3 rounded-2xl bg-white px-4 text-navy shadow-xl">
                 <Icon name="search" size={28}/>
-                <input value={text} onChange={e => setText(e.target.value)} placeholder={essential ? "Essential 1 ichidan: inglizcha yoki o'zbekcha" : "So'z qidirish…"} aria-label="So'z qidirish"
+                <input value={text} onChange={e => setText(e.target.value)} placeholder={essential ? `Essential ${book} ichidan: inglizcha yoki o'zbekcha` : "So'z qidirish…"} aria-label="So'z qidirish"
                        className="h-full min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none placeholder:text-slate-400"/>
                 {text && <button type="button" onClick={() => setText("")} aria-label="Tozalash"
                                  className="grid size-8 cursor-pointer place-items-center rounded-full bg-slate-100 font-bold">×</button>}
@@ -102,12 +103,15 @@ export default function WordsPage() {
             {dictionaries.length > 1 && dictionaries.map(d => <Chip key={d.id} active={!essential && dictionaryId === d.id} onClick={() => update({ book: null, unit: null, dictionaryId: d.id, page: 1 })}>
                 {d.title} <span className="opacity-60">{d.wordCount}</span>
             </Chip>)}
-            <Chip active={essential} onClick={() => update({ book: "essential", dictionaryId: null, search: null, page: 1 })}>
+            <Chip active={book === 1} onClick={() => update({ book: "essential", unit: null, dictionaryId: null, search: null, page: 1 })}>
                 Essential 1 <span className="opacity-60">600</span>
+            </Chip>
+            <Chip active={book === 2} onClick={() => update({ book: "essential2", unit: null, dictionaryId: null, search: null, page: 1 })}>
+                Essential 2 <span className="opacity-60">600</span>
             </Chip>
         </nav>
 
-        {essential && <EssentialWords search={search}/>}
+        {essential && <EssentialWords key={book} book={book} search={search}/>}
 
         {!essential && <>
         {loading && !result && <Loading/>}
