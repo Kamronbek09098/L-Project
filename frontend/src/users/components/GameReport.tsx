@@ -25,15 +25,27 @@ export default function GameReport({ title, source, score, total, xp, record, at
     const [saved, setSaved] = useState(false);
     const [notice, setNotice] = useState("");
     const mistakes = attempts.filter(x => x.answer !== x.correct);
+    const mistakeKeys = mistakes.map((x, i) => `${x.word}-${x.correct}-${i}`);
+    const [selected, setSelected] = useState<string[]>([]);
+
+    const selectedMistakes = mistakes.filter((_x, i) => selected.includes(mistakeKeys[i]));
+
+    const toggleAll = () => {
+        setSelected(current => current.length === mistakeKeys.length ? [] : mistakeKeys);
+    };
+
+    const toggleOne = (key: string) => {
+        setSelected(current => current.includes(key) ? current.filter(x => x !== key) : [...current, key]);
+    };
 
     const addMistakes = async () => {
-        if (mistakes.length === 0) return;
+        if (selectedMistakes.length === 0) return;
         setSaving(true);
         setNotice("");
         try {
             await api.post("/mistakes/record-game", {
                 source,
-                items: mistakes.map(x => ({
+                items: selectedMistakes.map(x => ({
                     wrong: x.answer || "Javob berilmadi",
                     correct: x.correct,
                     note: `${x.word} so'zi uchun noto'g'ri javob`,
@@ -58,11 +70,22 @@ export default function GameReport({ title, source, score, total, xp, record, at
         </p>
 
         {attempts.length > 0 && <div className="mt-2 w-full max-w-2xl text-left">
-            <h3 className="mb-2 text-sm font-extrabold">Savollar natijasi</h3>
+            <div className="mb-2 flex items-center gap-3">
+                <h3 className="flex-1 text-sm font-extrabold">Savollar natijasi</h3>
+                {mistakes.length > 0 && <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-muted">
+                    <input type="checkbox" checked={selected.length === mistakeKeys.length && mistakeKeys.length > 0}
+                           onChange={toggleAll} className="size-4 accent-rose-500"/>
+                    Barchasini tanlash
+                </label>}
+            </div>
             <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-2xl border border-line">
                 {attempts.map((x, i) => {
                     const ok = x.answer === x.correct;
+                    const key = `${x.word}-${x.correct}-${i}`;
                     return <li key={`${x.word}-${i}`} className="flex items-center gap-3 px-4 py-3 text-sm">
+                        {!ok && <input type="checkbox" aria-label={`${x.word} xatosini tanlash`}
+                                       checked={selected.includes(key)} onChange={() => toggleOne(key)}
+                                       className="size-4 shrink-0 accent-rose-500"/>}
                         <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold ${ok ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}`}>{ok ? "✓" : "✗"}</span>
                         <span className="min-w-0 flex-1"><b>{x.word}</b><span className="block truncate text-muted">To'g'ri: {x.correct}</span></span>
                         {!ok && <span className="max-w-44 truncate text-right text-xs text-rose-500 line-through">{x.answer || "Javob berilmadi"}</span>}
@@ -74,7 +97,7 @@ export default function GameReport({ title, source, score, total, xp, record, at
         <Notice text={notice}/>
         {saved && <Notice text={`${mistakes.length} ta xato takrorlash ro'yxatiga qo'shildi`} tone="ok"/>}
         <div className="mt-2 flex flex-wrap justify-center gap-3">
-            {mistakes.length > 0 && !saved && <button type="button" disabled={saving} onClick={addMistakes}
+            {mistakes.length > 0 && !saved && <button type="button" disabled={saving || selectedMistakes.length === 0} onClick={addMistakes}
                                                        className="h-11 cursor-pointer rounded-2xl border border-rose-500/40 px-5 font-extrabold text-rose-500 hover:bg-rose-500/10 disabled:opacity-50">
                 Xatolarni takrorlashga qo'shish
             </button>}
