@@ -23,7 +23,10 @@ export default function GamesPage() {
     }, []);
 
     const invite = duels.find(d => d.status === "pending" && d.me === "opponent") ?? duels.find(d => d.status === "active" && d.myScore === null);
-    const won = duels.filter(d => d.status === "finished" && d.winnerId === me?.user.id).length;
+    const finished = duels.filter(d => d.status === "finished");
+    const won = finished.filter(d => d.winnerId === me?.user.id).length;
+    const lost = finished.filter(d => d.winnerId !== null && d.winnerId !== me?.user.id).length;
+    const waiting = duels.filter(d => d.status === "pending" || d.status === "active").length;
     const rain = readRecord("rain");
     const members = league?.members ?? [];
     const mine = members.find(m => m.isMe);
@@ -75,7 +78,7 @@ export default function GamesPage() {
                     <div className="relative flex items-center gap-3">
                         <Icon name="gamepad" size={28}/>
                         <h2 className="flex-1 text-xl font-extrabold">Jonli duel</h2>
-                        {won > 0 && <span className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-extrabold"><Icon name="trophy" size={14}/>{won} ta g'alaba</span>}
+                        {waiting > 0 && <span className="rounded-full bg-lime/20 px-3 py-1 text-xs font-extrabold text-lime">{waiting} ta faol duel</span>}
                     </div>
                     <div className="relative my-5 flex items-center justify-center gap-4">
                         <div className="flex flex-col items-center gap-1.5">
@@ -94,6 +97,14 @@ export default function GamesPage() {
                     <Link to="/games/duel" className="relative mx-auto mt-4 flex h-11 items-center rounded-2xl bg-lime px-6 font-extrabold text-navy transition hover:brightness-105">
                         {invite ? "Qabul qilish" : "Duel boshlash"}
                     </Link>
+                    {/* Duellar natijasi: karta bo'yi qolgan joyni to'ldiradi */}
+                    <div className="relative mt-auto grid grid-cols-3 gap-2 pt-5">
+                        {[["O'ynalgan", finished.length, "text-white"], ["G'alaba", won, "text-lime"], ["Mag'lubiyat", lost, "text-rose-300"]].map(([label, value, tone]) =>
+                            <div key={label} className="rounded-2xl bg-white/[0.06] px-3 py-2.5 text-center ring-1 ring-white/10">
+                                <p className={`text-xl font-extrabold tabular-nums ${tone}`}>{value}</p>
+                                <p className="text-[11px] font-bold text-white/60">{label}</p>
+                            </div>)}
+                    </div>
                 </section>
 
                 {/* Haftalik liga */}
@@ -101,24 +112,29 @@ export default function GamesPage() {
                     <CardTitle right={mine && <span className="rounded-full bg-lime/20 px-2.5 py-1 text-xs font-extrabold text-lime-700 dark:text-lime">{mine.rank}-o'rin</span>}>
                         {league?.league ? leagueName(league.league.title) : "Haftalik liga"}
                     </CardTitle>
-                    {shown.length === 0
-                        ? <p className="mb-4 text-sm text-muted">O'ynang va XP yig'ing — haftalik reytingda ko'rinasiz.</p>
-                        : <ul className="mb-4 flex flex-col gap-1">
-                            {shown.map(m => <li key={m.user.id} className={`flex items-center gap-3 rounded-xl px-2.5 py-2 ${m.isMe ? "bg-lime/15 ring-1 ring-lime/40" : ""}`}>
-                                <span className={`grid size-6 place-items-center rounded-full text-xs font-extrabold ${m.rank === 1 ? "bg-amber-400 text-navy" : m.rank === 2 ? "bg-slate-300 text-navy" : m.rank === 3 ? "bg-orange-300 text-navy" : "text-muted"}`}>{m.rank}</span>
-                                <Avatar user={m.user} size={30}/>
-                                <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{m.user.firstName}{m.isMe && " (siz)"}</span>
-                                <span className="text-sm font-bold tabular-nums">{number(m.weeklyXp)} XP</span>
-                            </li>)}
-                        </ul>}
+                    {/* Kamida 4 o'rin ko'rsatiladi: bo'shlari raqiblar uchun joy */}
+                    <ul className="flex flex-1 flex-col gap-1">
+                        {shown.map(m => <li key={m.user.id} className={`flex h-11 items-center gap-3 rounded-xl px-2.5 ${m.isMe ? "bg-lime/15 ring-1 ring-lime/40" : ""}`}>
+                            <span className={`grid size-6 place-items-center rounded-full text-xs font-extrabold ${m.rank === 1 ? "bg-amber-400 text-navy" : m.rank === 2 ? "bg-slate-300 text-navy" : m.rank === 3 ? "bg-orange-300 text-navy" : "text-muted"}`}>{m.rank}</span>
+                            <Avatar user={m.user} size={30}/>
+                            <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{m.user.firstName}{m.isMe && " (siz)"}</span>
+                            <span className="text-sm font-bold tabular-nums">{number(m.weeklyXp)} XP</span>
+                        </li>)}
+                        {Array.from({ length: Math.max(0, 4 - shown.length) }, (_, i) => <li key={`empty-${i}`}
+                                                                                          className="flex h-11 items-center gap-3 rounded-xl border border-dashed border-line px-2.5 text-sm text-muted">
+                            <span className="grid size-6 place-items-center text-xs font-extrabold">{shown.length + i + 1}</span>
+                            <span className="size-[30px] rounded-full bg-chip"/>
+                            <span className="flex-1">Bo'sh o'rin</span>
+                        </li>)}
+                    </ul>
                     {/* Haftalik natijangiz */}
-                    <div className="mt-auto flex items-center gap-4 rounded-2xl bg-chip p-4 pt-4">
-                        <Icon name="trophy" size={40}/>
+                    <div className="mt-4 flex items-center gap-3 rounded-2xl bg-chip px-4 py-3">
+                        <Icon name="trophy" size={30}/>
                         <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-muted">Bu hafta to'plaganingiz</p>
-                            <p className="text-2xl font-extrabold tabular-nums">{number(mine?.weeklyXp ?? 0)} XP</p>
-                            {(league?.promoteCount ?? 0) > 0 && <p className="text-xs text-muted">Top {league?.promoteCount} keyingi ligaga chiqadi</p>}
+                            <p className="text-xs font-bold text-muted">Bu hafta</p>
+                            <p className="text-lg leading-tight font-extrabold tabular-nums">{number(mine?.weeklyXp ?? 0)} XP</p>
                         </div>
+                        {(league?.promoteCount ?? 0) > 0 && <p className="max-w-36 text-right text-xs text-muted">Top {league?.promoteCount} keyingi ligaga chiqadi</p>}
                     </div>
                     <Link to="/league" className="mt-3 block text-sm font-extrabold text-accent">To'liq jadval →</Link>
                 </Card>
