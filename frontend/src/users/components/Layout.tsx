@@ -16,7 +16,7 @@ const LINKS: Item[] = [
     { to: "/", label: "Bugun", icon: "house", end: true },
     { to: "/course", label: "Kurs yo'li", icon: "gradcap" },
     { to: "/translator", label: "Tarjimon", icon: "globe" },
-    { to: "/ai", label: "AI Yor", icon: "robot" },
+    { to: "/ai", label: "AI", icon: "robot" },
     { to: "/words", label: "Lug'at", icon: "book" },
     { to: "/lists", label: "So'zlarim", icon: "bookstack" },
     { to: "/review", label: "Takrorlash", icon: "refresh" },

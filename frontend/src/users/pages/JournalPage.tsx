@@ -27,7 +27,7 @@ function Check({ entry }: { entry: JournalEntry }) {
                 <p className="mt-4 text-xs text-muted">{entry.words} so'z · {fixes.length} ta tuzatish</p>
             </Card>
             <Card className="border-lime/40">
-                <p className="text-xs font-extrabold tracking-wider text-lime uppercase">AI Yor taklifi</p>
+                <p className="text-xs font-extrabold tracking-wider text-lime uppercase">AI taklifi</p>
                 <p className="mt-3 text-[17px] leading-relaxed"><Marked text={entry.corrected} marks={fixes.map(x => x.correct)} look="bg-emerald-500/20 text-emerald-400"/></p>
             </Card>
         </div>
@@ -85,7 +85,7 @@ export default function JournalPage() {
     const count = text.trim() ? text.trim().split(/\s+/).length : 0;
 
     return <div className="grid gap-5">
-        <PageHead title="Kundalik" text="Har kuni 3–5 gap yozing — AI Yor xatolarni tushuntiradi"
+        <PageHead title="Kundalik" text="Har kuni 3–5 gap yozing — AI xatolarni tushuntiradi"
                   right={<button type="button" onClick={check} disabled={busy} className={primaryButton}>{busy ? "Tekshirilmoqda…" : "Tekshirish"}</button>}/>
 
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">

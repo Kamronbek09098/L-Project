@@ -109,7 +109,7 @@ export default function AiPage() {
             <div className="flex items-center gap-3 border-b border-line px-5 py-4">
                 <Icon name="robot" size={44}/>
                 <div className="min-w-0 flex-1">
-                    <p className="truncate font-extrabold">AI Yor · {current?.title}</p>
+                    <p className="truncate font-extrabold">AI · {current?.title}</p>
                     <p className="text-xs text-muted">
                         <span className={status.enabled ? "text-emerald-500" : "text-rose-500"}>●</span> {status.enabled ? "onlayn" : "oflayn"} · {current?.level} darajada gapiradi
                     </p>
@@ -167,7 +167,7 @@ export default function AiPage() {
                             <div className="mb-1.5 flex text-sm"><span className="flex-1 text-muted">{label}</span><b>{value}%</b></div>
                             <Bar value={value} className={look}/>
                         </div>)}
-                </div> : <p className="text-sm text-muted">Bir-ikki javob yozing, AI Yor nutqingizni baholaydi.</p>}
+                </div> : <p className="text-sm text-muted">Bir-ikki javob yozing, AI nutqingizni baholaydi.</p>}
             </Card>
             <Card>
                 <CardTitle>Yangi so'zlar</CardTitle>

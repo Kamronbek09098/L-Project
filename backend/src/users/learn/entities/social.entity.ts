@@ -4,7 +4,7 @@ import { User } from '../../auth/entities/user.entity.js';
 
 export type JournalFix = { wrong: string; correct: string; note: string };
 
-// Kundalik: foydalanuvchi matni va AI Yor tuzatgan varianti
+// Kundalik: foydalanuvchi matni va AI tuzatgan varianti
 @Entity('journal_entries')
 export class JournalEntry extends BaseEntity {
   @PrimaryGeneratedColumn()

@@ -8,7 +8,7 @@ export enum MistakeCategory {
   Pronunciation = 'pronunciation',
 }
 
-// AI Yor va boshqa mashqlarda topilgan xatolar ("Xatolarim" sahifasi)
+// AI va boshqa mashqlarda topilgan xatolar ("Xatolarim" sahifasi)
 @Entity('mistakes')
 @Index(['userId', 'wrong', 'correct'], { unique: true })
 export class Mistake extends BaseEntity {
@@ -25,7 +25,7 @@ export class Mistake extends BaseEntity {
   @Column({ type: 'enum', enum: MistakeCategory })
   category: MistakeCategory;
 
-  // Qayerda topildi: "AI Yor · Aeroportda" kabi
+  // Qayerda topildi: "AI · Aeroportda" kabi
   @Column({ length: 64 })
   source: string;
 

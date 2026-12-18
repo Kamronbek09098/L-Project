@@ -7,7 +7,7 @@ import { AiEnabled, AiModel, AskJson, type ChatTurn, SpendOne, UsageToday } from
 import { Mistake, MistakeCategory } from './entities/mistake.entity.js';
 import { TranslatorHistory } from './entities/translator-history.entity.js';
 
-// AI Yor sahnalari: suhbat shu vaziyatda o'tadi
+// AI sahnalari: suhbat shu vaziyatda o'tadi
 export const SCENES = [
   { id: 'airport', title: 'Aeroportda', subtitle: "Ro'yxatdan o'tish", level: 'B1', start: 'Good morning! Where are you flying today?', role: 'a friendly airline check-in agent at an international airport' },
   { id: 'cafe', title: 'Kafeda', subtitle: 'Buyurtma', level: 'A2', start: 'Hi there! What can I get for you today?', role: 'a barista in a busy London cafe' },
@@ -145,7 +145,7 @@ export class AiPublicController {
     await SpendOne(request.user.id);
 
     const instructions = [
-      `You are "AI Yor", an English speaking partner for Uzbek learners. Play ${scene.role}.`,
+      `You are "AI", an English speaking partner for Uzbek learners. Play ${scene.role}.`,
       `Speak at CEFR ${scene.level} level: short, natural sentences. Always stay in the role and keep the conversation going with a question.`,
       "Check only the learner's LAST message. If it has a real grammar or word-choice mistake, fill correction; otherwise hasMistake=false and empty strings.",
       'Explanations and translations must be in Uzbek (Latin script). Scores reflect the whole conversation so far.',
@@ -155,7 +155,7 @@ export class AiPublicController {
     const answer = await AskJson<ChatAnswer>('ai_yor_turn', instructions, turns, CHAT_SCHEMA);
 
     if (answer.correction.hasMistake && answer.correction.wrong && answer.correction.correct) {
-      await SaveMistake(request.user.id, answer.correction.category as MistakeCategory, `AI Yor · ${scene.title}`, answer.correction);
+      await SaveMistake(request.user.id, answer.correction.category as MistakeCategory, `AI · ${scene.title}`, answer.correction);
     }
     return answer;
   }

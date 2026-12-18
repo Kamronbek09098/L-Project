@@ -201,7 +201,7 @@ export function shuffle<T>(items: T[]) {
     return copy;
 }
 
-// AI Yor, Tarjimon, Xatolarim
+// AI, Tarjimon, Xatolarim
 export type AiScene = { id: string; title: string; subtitle: string; level: string; start: string };
 export type AiStatus = { enabled: boolean; model: string; scenes: AiScene[]; used: number; limit: number | null; premium: boolean };
 export type ChatTurn = { role: "user" | "assistant"; content: string };

@@ -241,7 +241,7 @@ export class JournalPublicController {
     const userId = request.user.id;
     await SpendOne(userId);
     const instructions = [
-      'You are "AI Yor", an English writing tutor for Uzbek learners.',
+      'You are "AI", an English writing tutor for Uzbek learners.',
       `The learner wrote a short diary entry on the topic "${payload.topic}".`,
       'Fix only real grammar and word-choice mistakes. Keep the meaning and style. Explanations must be in Uzbek (Latin script).',
     ].join('\n');

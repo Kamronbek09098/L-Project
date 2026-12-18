@@ -63,7 +63,7 @@ export default function MistakesPage() {
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
             <div className="grid h-fit gap-3">
                 {data.items.length === 0 && <Empty icon="check" title="Xato yo'q"
-                                                   text="AI Yor bilan suhbatlashing: xatolaringiz shu yerga avtomatik yig'iladi."/>}
+                                                   text="AI bilan suhbatlashing: xatolaringiz shu yerga avtomatik yig'iladi."/>}
                 {data.items.map(m => <Card key={m.id} className={m.fixed ? "opacity-60" : ""}>
                     <div className="mb-3 flex items-center gap-2 text-xs">
                         <span className="rounded-full bg-chip px-2 py-0.5 font-bold text-muted">{MISTAKE_LABEL[m.category]}</span>

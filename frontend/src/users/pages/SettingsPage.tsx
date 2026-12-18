@@ -229,7 +229,7 @@ export default function SettingsPage() {
                 <Icon name="crown" size={40}/>
                 <span className="min-w-0 flex-1">
                     <b className="block">{me.premium ? `Premium · ${me.premium.plan}` : "Bepul tarif"}</b>
-                    <span className="text-sm text-muted">{me.premium ? `${me.premium.endDate} gacha faol` : "Cheksiz AI Yor va oflayn rejim Premium'da"}</span>
+                    <span className="text-sm text-muted">{me.premium ? `${me.premium.endDate} gacha faol` : "Cheksiz AI va oflayn rejim Premium'da"}</span>
                 </span>
                 <Link to="/premium" className={`${me.premium ? ghostButton : primaryButton} w-fit`}>{me.premium ? "Uzaytirish" : "Premium olish"}</Link>
             </div>

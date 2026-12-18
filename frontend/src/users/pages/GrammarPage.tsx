@@ -107,8 +107,8 @@ export default function GrammarPage() {
                 </Card>
                 <Card className="bg-gradient-to-br from-violet/20 to-card">
                     <Icon name="robot" size={52}/>
-                    <p className="mt-3 font-extrabold">AI Yor bilan mashq</p>
-                    <p className="mt-1 text-sm text-muted">{topic.title} ni jonli suhbatda ishlating — AI Yor xatolaringizni darhol tuzatadi.</p>
+                    <p className="mt-3 font-extrabold">AI bilan mashq</p>
+                    <p className="mt-1 text-sm text-muted">{topic.title} ni jonli suhbatda ishlating — AI xatolaringizni darhol tuzatadi.</p>
                     <Link to="/ai" className={`${primaryButton} mt-4`}>Suhbatni boshlash</Link>
                 </Card>
             </div>
