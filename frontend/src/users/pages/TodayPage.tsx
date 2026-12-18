@@ -23,7 +23,7 @@ const PLAN = [
     { key: "match", title: "Juftini top", text: "O'yin · 3 daq", icon: "puzzle", to: "/games/match" },
     { key: "detective", title: "So'z detektivi", text: "O'yin · 3 daq", icon: "magnifier", to: "/games/detective" },
     { key: "duel", title: "Jonli duel", text: "Do'st bilan · 3 daq", icon: "gamepad", to: "/games/duel" },
-    { key: "rain", title: "So'z yomg'iri", text: "1 raund · 2 daq", icon: "rain", to: "/games/rain" },
+    { key: "rain", title: "So'z yomg'iri", text: "1 raund · 1 daq", icon: "rain", to: "/games/rain" },
 ];
 
 function greeting() {

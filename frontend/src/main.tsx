@@ -18,6 +18,7 @@ import GamesPage from "./users/pages/GamesPage";
 import RainPage from "./users/pages/RainPage";
 import MatchPage from "./users/pages/MatchPage";
 import DetectivePage from "./users/pages/DetectivePage";
+import ListenPage from "./users/pages/ListenPage";
 import DuelPage from "./users/pages/DuelPage";
 import LeaguePage from "./users/pages/LeaguePage";
 import StatsPage from "./users/pages/StatsPage";
@@ -65,6 +66,7 @@ const router = createBrowserRouter([
             { path: "games/rain", element: <RainPage/> },
             { path: "games/match", element: <MatchPage/> },
             { path: "games/detective", element: <DetectivePage/> },
+            { path: "games/listen", element: <ListenPage/> },
             { path: "games/duel", element: <DuelPage/> },
             { path: "league", element: <LeaguePage/> },
             { path: "stats", element: <StatsPage/> },

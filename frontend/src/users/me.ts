@@ -185,6 +185,8 @@ export function readRecord(game: string) {
 
 export function saveRecord(game: string, value: number, higherIsBetter = true) {
     const old = readRecord(game);
+    // 0 natija rekord hisoblanmaydi
+    if (value <= 0) return false;
     if (!old || (higherIsBetter ? value > old : value < old)) {
         localStorage.setItem(`tilyor.record.${game}`, String(value));
         return true;

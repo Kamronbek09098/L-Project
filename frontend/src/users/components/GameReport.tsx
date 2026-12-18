@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errorText } from "../api";
 import Icon from "./Icon";
@@ -11,6 +11,24 @@ export type GameAttempt = {
     answer?: string;
 };
 
+// O'yin sahifalarining umumiy sarlavhasi: orqaga qaytish, nom va holat ko'rsatkichlari
+export function GameHead({ title, text, children }: { title: string; text: ReactNode; children?: ReactNode }) {
+    return <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-1">
+            <Link to="/games" className="mb-1 inline-flex items-center gap-1 text-sm font-bold text-muted transition hover:text-ink">← O'yinlar</Link>
+            <h1 className="text-[28px] leading-tight font-extrabold">{title}</h1>
+            <p className="mt-1 text-sm text-muted">{text}</p>
+        </div>
+        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+    </div>;
+}
+
+export function Pill({ children, lime = false, warn = false, label }: { children: ReactNode; lime?: boolean; warn?: boolean; label?: string }) {
+    return <span aria-label={label} className={`flex h-11 items-center gap-1.5 rounded-2xl px-4 font-extrabold tabular-nums transition-colors ${lime ? "bg-lime text-navy" : warn ? "border border-rose-500/40 bg-rose-500/10 text-rose-500" : "border border-line bg-card"}`}>
+        {children}
+    </span>;
+}
+
 export default function GameReport({ title, source, score, total, xp, record, attempts, replay }: {
     title: string;
     source: string;
@@ -22,7 +40,7 @@ export default function GameReport({ title, source, score, total, xp, record, at
     replay: () => void;
 }) {
     const [saving, setSaving] = useState(false);
-    const [saved, setSaved] = useState(false);
+    const [saved, setSaved] = useState(0);
     const [notice, setNotice] = useState("");
     const mistakes = attempts.filter(x => x.answer !== x.correct);
     const mistakeKeys = mistakes.map((x, i) => `${x.word}-${x.correct}-${i}`);
@@ -51,7 +69,7 @@ export default function GameReport({ title, source, score, total, xp, record, at
                     note: `${x.word} so'zi uchun noto'g'ri javob`,
                 })),
             });
-            setSaved(true);
+            setSaved(selectedMistakes.length);
         } catch (e) {
             setNotice(errorText(e));
         } finally {
@@ -72,7 +90,7 @@ export default function GameReport({ title, source, score, total, xp, record, at
         {attempts.length > 0 && <div className="mt-2 w-full max-w-2xl text-left">
             <div className="mb-2 flex items-center gap-3">
                 <h3 className="flex-1 text-sm font-extrabold">Savollar natijasi</h3>
-                {mistakes.length > 0 && <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-muted">
+                {mistakes.length > 0 && saved === 0 && <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-muted">
                     <input type="checkbox" checked={selected.length === mistakeKeys.length && mistakeKeys.length > 0}
                            onChange={toggleAll} className="size-4 accent-rose-500"/>
                     Barchasini tanlash
@@ -95,9 +113,9 @@ export default function GameReport({ title, source, score, total, xp, record, at
         </div>}
 
         <Notice text={notice}/>
-        {saved && <Notice text={`${mistakes.length} ta xato takrorlash ro'yxatiga qo'shildi`} tone="ok"/>}
+        {saved > 0 && <Notice text={`${saved} ta xato takrorlash ro'yxatiga qo'shildi`} tone="ok"/>}
         <div className="mt-2 flex flex-wrap justify-center gap-3">
-            {mistakes.length > 0 && !saved && <button type="button" disabled={saving || selectedMistakes.length === 0} onClick={addMistakes}
+            {mistakes.length > 0 && saved === 0 && <button type="button" disabled={saving || selectedMistakes.length === 0} onClick={addMistakes}
                                                        className="h-11 cursor-pointer rounded-2xl border border-rose-500/40 px-5 font-extrabold text-rose-500 hover:bg-rose-500/10 disabled:opacity-50">
                 Xatolarni takrorlashga qo'shish
             </button>}

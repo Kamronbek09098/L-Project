@@ -1,18 +1,20 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { api, errorText } from "../api";
 import Icon from "../components/Icon";
 import { primaryButton } from "../components/Modal";
 import { Failure, Loading } from "../components/State";
-import { Card, CardTitle, PageHead } from "../components/Ui";
 import { awardXp, number, type Question, readRecord, saveRecord } from "../me";
-import GameReport, { type GameAttempt } from "../components/GameReport";
+import GameReport, { type GameAttempt, GameHead, Pill } from "../components/GameReport";
 
+// y — yo'lning qancha qismini bosib o'tgani (0 — tepada, 1 — pastga tushdi)
 type Drop = { id: number; q: Question; x: number; y: number; speed: number; bonus: boolean };
 
 const DURATION = 60;
 const LIVES = 3;
-const HEIGHT = 420;
+// Tushish tezligi: har 50 ms da yo'lning speed*4/TRACK qismi (so'z ~8–15 soniyada tushadi)
+const TRACK = 350;
+const TOP = 64;
+const BOTTOM = 96;
 
 export function normalize(text: string) {
     return text.toLowerCase().replace(/[ʻʼ‘’`']/g, "'").replace(/[^\p{L}\p{N}' ]/gu, " ").replace(/\s+/g, " ").trim();
@@ -25,28 +27,33 @@ export function matches(input: string, answer: string) {
     return variants.includes(value);
 }
 
+const loadQuestions = () => api.get<Question[]>("/quiz/questions", { params: { source: "dictionary", count: 30 } }).then(r => r.data);
+
 export default function RainPage() {
     const [questions, setQuestions] = useState<Question[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [state, setState] = useState<"ready" | "play" | "over">("ready");
+    const [state, setState] = useState<"ready" | "play" | "paused" | "over">("ready");
     const [drops, setDrops] = useState<Drop[]>([]);
     const [time, setTime] = useState(DURATION);
     const [score, setScore] = useState(0);
     const [correct, setCorrect] = useState(0);
-    const [missed, setMissed] = useState(0);
     const [combo, setCombo] = useState(0);
     const [lives, setLives] = useState(LIVES);
     const [text, setText] = useState("");
     const [picked, setPicked] = useState<number | null>(null);
     const [flash, setFlash] = useState<"ok" | "bad" | null>(null);
     const [result, setResult] = useState<{ xp: number; record: boolean } | null>(null);
+    const [attempts, setAttempts] = useState<GameAttempt[]>([]);
     const [reload, setReload] = useState(0);
+    const [starting, setStarting] = useState(false);
+    const [height, setHeight] = useState(520);
     const next = useRef(0);
     const pool = useRef(0);
     const input = useRef<HTMLInputElement>(null);
+    const field = useRef<HTMLElement>(null);
     const live = useRef<Drop[]>([]);
-    const [attempts, setAttempts] = useState<GameAttempt[]>([]);
+    const record = readRecord("rain");
 
     const put = (list: Drop[]) => {
         live.current = list;
@@ -56,18 +63,26 @@ export default function RainPage() {
     useEffect(() => {
         setLoading(true);
         setError("");
-        api.get<Question[]>("/quiz/questions", { params: { source: "dictionary", count: 30 } })
-            .then(r => setQuestions(r.data))
+        loadQuestions()
+            .then(setQuestions)
             .catch(e => setError(errorText(e)))
             .finally(() => setLoading(false));
     }, [reload]);
+
+    // Maydon balandligi ekranga moslashadi, tushish tezligi esa o'zgarmaydi
+    useEffect(() => {
+        const node = field.current;
+        if (!node) return;
+        const observer = new ResizeObserver(() => setHeight(node.clientHeight));
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [loading, error, state === "over"]);
 
     const start = () => {
         put([]);
         setTime(DURATION);
         setScore(0);
         setCorrect(0);
-        setMissed(0);
         setCombo(0);
         setLives(LIVES);
         setText("");
@@ -79,22 +94,51 @@ export default function RainPage() {
         setTimeout(() => input.current?.focus(), 50);
     };
 
+    // Qayta o'ynashda yangi so'zlar olinadi
+    const replay = () => {
+        setStarting(true);
+        loadQuestions()
+            .then(setQuestions)
+            .catch(() => undefined)
+            .finally(() => {
+                setStarting(false);
+                start();
+            });
+    };
+
+    const pause = () => {
+        setPicked(null);
+        setState("paused");
+    };
+
+    const resume = () => {
+        setState("play");
+        setTimeout(() => input.current?.focus(), 50);
+    };
+
     // Taymer va so'z tushirish
     useEffect(() => {
         if (state !== "play") return;
-        const clock = setInterval(() => setTime(t => t - 1), 1000);
-        const spawn = setInterval(() => {
+        const spawn = () => {
             if (questions.length === 0 || live.current.length >= 6) return;
-            const q = questions[pool.current % questions.length];
+            // Ekranda turgan so'z qayta tushmaydi
+            let q = questions[pool.current % questions.length];
+            for (let i = 0; i < questions.length && live.current.some(d => d.q.wordId === q.wordId); i++) {
+                pool.current++;
+                q = questions[pool.current % questions.length];
+            }
+            if (live.current.some(d => d.q.wordId === q.wordId)) return;
             pool.current++;
-            put([...live.current, { id: next.current++, q, x: 5 + Math.random() * 65, y: 0, speed: 0.3 + Math.random() * 0.25, bonus: Math.random() < 0.2 }]);
-        }, 1700);
+            put([...live.current, { id: next.current++, q, x: 4 + Math.random() * 62, y: 0, speed: 0.3 + Math.random() * 0.25, bonus: Math.random() < 0.2 }]);
+        };
+        if (live.current.length === 0) spawn();
+        const clock = setInterval(() => setTime(t => t - 1), 1000);
+        const spawner = setInterval(spawn, 1700);
         const tick = setInterval(() => {
-            const moved = live.current.map(d => ({ ...d, y: d.y + d.speed * 4 }));
-            const fallen = moved.filter(d => d.y >= HEIGHT - 70);
-            put(moved.filter(d => d.y < HEIGHT - 70));
+            const moved = live.current.map(d => ({ ...d, y: d.y + (d.speed * 4) / TRACK }));
+            const fallen = moved.filter(d => d.y >= 1);
+            put(moved.filter(d => d.y < 1));
             if (fallen.length > 0) {
-                setMissed(m => m + fallen.length);
                 setLives(l => l - fallen.length);
                 setCombo(0);
                 setAttempts(list => [...list, ...fallen.map(d => ({
@@ -107,10 +151,37 @@ export default function RainPage() {
         }, 50);
         return () => {
             clearInterval(clock);
-            clearInterval(spawn);
+            clearInterval(spawner);
             clearInterval(tick);
         };
     }, [state, questions]);
+
+    // Boshqa oynaga o'tilsa o'yin to'xtaydi
+    useEffect(() => {
+        const onHide = () => {
+            if (document.hidden && state === "play") pause();
+        };
+        document.addEventListener("visibilitychange", onHide);
+        return () => document.removeEventListener("visibilitychange", onHide);
+    }, [state]);
+
+    // Esc — pauza / davom, variantlar ochiq bo'lsa avval ularni yopadi; Enter — boshlash
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                if (picked !== null) {
+                    setPicked(null);
+                    input.current?.focus();
+                } else if (state === "play") pause();
+                else if (state === "paused") resume();
+            } else if (e.key === "Enter" && state === "ready" && questions.length > 0 && !(e.target instanceof HTMLButtonElement)) {
+                e.preventDefault();
+                start();
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [state, picked, questions]);
 
     useEffect(() => {
         if (state === "play" && (time <= 0 || lives <= 0)) {
@@ -121,10 +192,14 @@ export default function RainPage() {
     useEffect(() => {
         if (state !== "over") return;
         const xp = Math.min(50, correct * 2);
-        const record = saveRecord("rain", score);
-        setResult({ xp, record });
+        setResult({ xp, record: saveRecord("rain", score) });
         awardXp(xp, "word-rain", "rain").catch(() => undefined);
     }, [state]);
+
+    const blink = (kind: "ok" | "bad") => {
+        setFlash(kind);
+        setTimeout(() => setFlash(null), 250);
+    };
 
     const hit = (drop: Drop, typed: boolean) => {
         const gain = (drop.bonus ? 20 : 10) * (typed ? 1 : 0.5) * (1 + Math.min(combo, 4) * 0.25);
@@ -132,130 +207,130 @@ export default function RainPage() {
         setCorrect(c => c + 1);
         setCombo(c => c + 1);
         put(live.current.filter(d => d.id !== drop.id));
-        setAttempts(list => [...list, {
-            word: drop.q.word,
-            correct: drop.q.options[drop.q.answer ?? 0],
-            answer: drop.q.options[drop.q.answer ?? 0],
-        }]);
-        setFlash("ok");
-        setTimeout(() => setFlash(null), 250);
-    };
-
-    const fail = () => {
-        setCombo(0);
-        setFlash("bad");
-        setTimeout(() => setFlash(null), 250);
+        const answer = drop.q.options[drop.q.answer ?? 0];
+        setAttempts(list => [...list, { word: drop.q.word, correct: answer, answer }]);
+        blink("ok");
     };
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
         if (state !== "play" || !text.trim()) return;
         const drop = live.current.find(d => matches(text, d.q.options[d.q.answer ?? 0]));
-        if (drop) hit(drop, true);
-        else {
-            const first = live.current[0];
-            if (first) setAttempts(list => [...list, {
-                word: first.q.word,
-                correct: first.q.options[first.q.answer ?? 0],
-                answer: text.trim(),
-            }]);
-            fail();
+        if (drop) {
+            hit(drop, true);
+            setText("");
+        } else {
+            // Noto'g'ri yozuv seriyani uzadi; matn tuzatish uchun qoladi
+            setCombo(0);
+            blink("bad");
+            input.current?.select();
         }
-        setText("");
     };
 
     const choose = (drop: Drop, index: number) => {
         if (index === drop.q.answer) hit(drop, false);
         else {
-            setAttempts(list => [...list, {
-                word: drop.q.word,
-                correct: drop.q.options[drop.q.answer ?? 0],
-                answer: drop.q.options[index],
-            }]);
-            fail();
+            // Noto'g'ri variant: so'z maydondan olinadi va xato sifatida yoziladi
+            put(live.current.filter(d => d.id !== drop.id));
+            setCombo(0);
+            setAttempts(list => [...list, { word: drop.q.word, correct: drop.q.options[drop.q.answer ?? 0], answer: drop.q.options[index] }]);
+            blink("bad");
         }
         setPicked(null);
         input.current?.focus();
     };
 
     const active = drops.find(d => d.id === picked);
+    const track = Math.max(120, height - TOP - BOTTOM);
+    const clock = `${Math.floor(Math.max(0, time) / 60)}:${String(Math.max(0, time) % 60).padStart(2, "0")}`;
+    const playing = state === "play" || state === "paused";
 
-    return <div className="grid gap-5 xl:grid-cols-[1fr_290px]">
-        <div className="flex min-w-0 flex-col gap-5">
-            <PageHead title="So'z yomg'iri" text="Lug'atdagi so'zlar · 60 soniya · 3 ta hayot"
-                      right={<div className="flex gap-2">
-                          <span className="flex h-11 items-center rounded-2xl border border-line bg-card px-4 font-extrabold">{Math.floor(Math.max(0, time) / 60)}:{String(Math.max(0, time) % 60).padStart(2, "0")} qoldi</span>
-                          <span className="flex h-11 items-center gap-1.5 rounded-2xl bg-lime px-4 font-extrabold text-navy"><Icon name="star3" size={20}/>{number(score)}</span>
-                      </div>}/>
+    return <div className="flex flex-col gap-5">
+        <GameHead title="So'z yomg'iri" text={<>Tushayotgan so'zning tarjimasini yozing · {DURATION} soniya · {LIVES} hayot{record > 0 && <> · Rekord: <b className="text-ink">{number(record)}</b></>}</>}>
+            {state !== "over" && <>
+                <Pill warn={playing && time <= 10} label="Qolgan vaqt">⏱ {clock}</Pill>
+                <Pill lime label="Ball"><Icon name="star3" size={20}/>{number(score)}</Pill>
+                {playing && <button type="button" onClick={state === "play" ? pause : resume} aria-label={state === "play" ? "Pauza" : "Davom etish"}
+                                    className="grid size-11 cursor-pointer place-items-center rounded-2xl border border-line bg-card font-extrabold transition hover:bg-chip">
+                    {state === "play" ? "❚❚" : "▶"}
+                </button>}
+            </>}
+        </GameHead>
 
-            {loading && <Loading/>}
-            {error && <Failure text={error} retry={() => setReload(reload + 1)}/>}
+        {loading && <Loading/>}
+        {error && <Failure text={error} retry={() => setReload(reload + 1)}/>}
 
-            {!loading && !error && <section style={{ height: HEIGHT }}
-                                            className={`relative overflow-hidden rounded-[22px] border-2 bg-navy transition ${flash === "ok" ? "border-lime" : flash === "bad" ? "border-rose-500" : "border-line"}`}>
-                <img src="/img/city.jpg" alt="" className="absolute inset-0 size-full object-cover opacity-60"/>
-                <div className="absolute inset-0 bg-gradient-to-b from-navy/30 to-navy/70"/>
+        {state === "over" && <GameReport title={`${number(score)} ball`} source="O'yinlar · So'z yomg'iri"
+                                         score={correct} total={attempts.length} xp={result?.xp} record={result?.record}
+                                         attempts={attempts} replay={replay}/>}
 
-                {drops.map(d => <button key={d.id} type="button" onClick={() => setPicked(d.id)} style={{ left: `${d.x}%`, top: d.y }}
-                                        className={`absolute cursor-pointer rounded-xl border px-4 py-2 text-lg font-extrabold backdrop-blur transition-colors ${d.bonus ? "border-lime/60 bg-lime/70 text-navy" : "border-white/30 bg-white/15 text-white"} ${picked === d.id ? "ring-4 ring-violet" : ""}`}>
-                    {d.q.word}
-                </button>)}
+        {!loading && !error && state !== "over" && <section ref={field}
+                                                           className={`relative h-[clamp(420px,calc(100dvh-230px),720px)] overflow-hidden rounded-[22px] border-2 bg-navy transition-colors ${flash === "ok" ? "border-lime" : flash === "bad" ? "border-rose-500" : "border-line"}`}>
+            <img src="/img/city.jpg" alt="" className="absolute inset-0 size-full object-cover opacity-60"/>
+            <div className="absolute inset-0 bg-gradient-to-b from-navy/30 to-navy/70"/>
 
-                {state === "play" && active && <div className="animate-pop absolute inset-x-4 top-4 z-10 grid grid-cols-2 gap-2 rounded-2xl bg-card/95 p-3 text-ink shadow-2xl">
-                    <p className="col-span-2 text-sm font-extrabold">"{active.q.word}" tarjimasi (yarim ball):</p>
-                    {active.q.options.map((o, i) => <button key={i} type="button" onClick={() => choose(active, i)}
-                                                            className="min-h-10 cursor-pointer rounded-xl border border-line px-3 py-2 text-sm font-bold hover:border-lime">{o}</button>)}
-                </div>}
+            {/* Holat: hayotlar, seriya, to'g'ri javoblar */}
+            <div className="absolute inset-x-4 top-4 z-10 flex items-center gap-2 text-white">
+                <span className="flex h-9 items-center gap-1 rounded-full bg-navy/60 px-3 backdrop-blur" aria-label={`${lives} ta hayot`}>
+                    {Array.from({ length: LIVES }, (_, i) => <span key={i} className={`text-lg transition ${i < lives ? "" : "opacity-25 grayscale"}`}>❤️</span>)}
+                </span>
+                <span className="flex-1"/>
+                {combo > 1 && <span className="animate-pop flex h-9 items-center gap-1 rounded-full bg-orange-500/90 px-3 text-sm font-extrabold" key={combo}>
+                    <Icon name="flame" size={18}/>×{combo}
+                </span>}
+                <span className="flex h-9 items-center gap-1.5 rounded-full bg-navy/60 px-3 text-sm font-extrabold backdrop-blur" aria-label="To'g'ri javoblar">
+                    <span className="text-lime">✓</span>{correct}
+                </span>
+            </div>
 
-                {state !== "play" && <div className="absolute inset-0 z-10 grid place-items-center bg-navy/60 p-6 text-center text-white backdrop-blur-sm">
-                    {state === "over"
-                        ? <div className="max-h-[380px] w-full max-w-2xl overflow-y-auto rounded-[22px]">
-                            <GameReport title={`${number(score)} ball`} source="O'yinlar · So'z yomg'iri"
-                                        score={correct} total={attempts.length || correct} xp={result?.xp} record={result?.record}
-                                        attempts={attempts} replay={start}/>
-                        </div>
-                        : <div className="animate-pop flex flex-col items-center gap-3">
-                            <Icon name="rain" size={84}/>
-                            <h2 className="text-2xl font-extrabold">Tayyormisiz?</h2>
-                            <p className="max-w-sm text-white/80">{questions.length === 0 ? "Lug'atda tarjimali so'z yo'q" : "Tushayotgan so'zning tarjimasini yozing va Enter bosing. So'zni bossangiz — variantlar chiqadi."}</p>
-                            {questions.length > 0 && <button type="button" onClick={start} className={primaryButton}>▶ Boshlash</button>}
-                        </div>}
-                </div>}
+            {drops.map(d => <button key={d.id} type="button" onClick={() => setPicked(picked === d.id ? null : d.id)} disabled={state !== "play"}
+                                    style={{ left: `${d.x}%`, top: TOP + d.y * track }}
+                                    className={`absolute cursor-pointer rounded-xl border px-4 py-2 text-lg font-extrabold whitespace-nowrap backdrop-blur transition-colors ${d.bonus ? "border-lime/60 bg-lime/80 text-navy" : "border-white/30 bg-white/15 text-white hover:bg-white/25"} ${picked === d.id ? "ring-4 ring-violet" : ""}`}>
+                {d.q.word}
+                {d.bonus && <span className="ml-1.5 text-xs">×2</span>}
+            </button>)}
 
-                <form onSubmit={submit} className="absolute inset-x-4 bottom-4 z-10 mx-auto flex h-14 max-w-md items-center gap-2 rounded-2xl bg-white p-2 pl-4 text-navy shadow-2xl">
-                    <input ref={input} value={text} onChange={e => setText(e.target.value)} disabled={state !== "play"} aria-label="Tarjima"
-                           placeholder="Tarjimasini yozing…" className="h-full min-w-0 flex-1 bg-transparent text-lg font-bold outline-none placeholder:text-slate-400"/>
-                    <button type="submit" disabled={state !== "play"} className="h-full cursor-pointer rounded-xl bg-lime px-4 font-extrabold disabled:opacity-50">Enter</button>
-                </form>
-            </section>}
-        </div>
-
-        <aside className="flex flex-col gap-5">
-            <Card>
-                <CardTitle>Raund</CardTitle>
-                <Line icon="check" label="To'g'ri" value={String(correct)}/>
-                <Line icon="warning" label="O'tkazib yuborildi" value={String(missed)}/>
-                <Line icon="flame" label="Seriya" value={`×${combo}`}/>
-                <Line icon="trophy" label="Rekord" value={number(readRecord("rain"))}/>
-            </Card>
-            <Card>
-                <CardTitle>Hayotlar</CardTitle>
-                <p className="text-3xl tracking-widest" aria-label={`${lives} ta hayot`}>
-                    {Array.from({ length: LIVES }, (_, i) => <span key={i} className={i < lives ? "" : "opacity-20 grayscale"}>❤️</span>)}
+            {state === "play" && active && <div className="animate-pop absolute inset-x-4 top-16 z-20 mx-auto grid max-w-xl grid-cols-2 gap-2 rounded-2xl bg-card/95 p-3 text-ink shadow-2xl">
+                <p className="col-span-2 flex items-center gap-2 text-sm font-extrabold">
+                    <span className="flex-1">"{active.q.word}" tarjimasi</span>
+                    <span className="text-xs font-bold text-muted">yarim ball · Esc — yopish</span>
                 </p>
-            </Card>
-            <Card className="text-sm text-muted">
-                So'zni bosing yoki tarjimasini yozib Enter bosing. Lime rangdagi so'zlar ikki barobar ball beradi.
-                <Link to="/games" className="mt-3 block font-extrabold text-accent">← O'yinlarga</Link>
-            </Card>
-        </aside>
-    </div>;
-}
+                {active.q.options.map((o, i) => <button key={i} type="button" onClick={() => choose(active, i)}
+                                                        className="min-h-11 cursor-pointer rounded-xl border border-line px-3 py-2 text-sm font-bold transition hover:border-lime hover:bg-lime/10">{o}</button>)}
+            </div>}
 
-function Line({ icon, label, value }: { icon: string; label: string; value: string }) {
-    return <div className="flex items-center gap-3 py-1.5">
-        <Icon name={icon} size={24}/>
-        <span className="flex-1 text-sm">{label}</span>
-        <span className="font-extrabold">{value}</span>
+            {(state === "ready" || state === "paused") && <div className="absolute inset-0 z-30 grid place-items-center bg-navy/65 p-6 text-center text-white backdrop-blur-sm">
+                {state === "paused"
+                    ? <div className="animate-pop flex flex-col items-center gap-3">
+                        <span className="text-5xl">❚❚</span>
+                        <h2 className="text-2xl font-extrabold">Pauza</h2>
+                        <p className="text-white/80">Vaqt to'xtatildi · {clock} qoldi</p>
+                        <div className="mt-1 flex flex-wrap justify-center gap-3">
+                            <button type="button" onClick={resume} className={primaryButton}>▶ Davom etish</button>
+                            <button type="button" onClick={start} className="flex h-11 cursor-pointer items-center rounded-2xl border border-white/30 px-5 font-bold hover:bg-white/10">Qaytadan</button>
+                        </div>
+                    </div>
+                    : <div className="animate-pop flex max-w-md flex-col items-center gap-3">
+                        <Icon name="rain" size={84}/>
+                        <h2 className="text-2xl font-extrabold">Tayyormisiz?</h2>
+                        {questions.length === 0
+                            ? <p className="text-white/80">Lug'atda tarjimali so'z yo'q</p>
+                            : <ul className="flex flex-col gap-1.5 text-left text-sm text-white/85">
+                                <li>⌨️ Tarjimasini yozib <b>Enter</b> bosing — to'liq ball</li>
+                                <li>👆 So'zni bossangiz variantlar chiqadi — yarim ball</li>
+                                <li>💚 Yashil so'zlar ikki barobar ball beradi</li>
+                                <li>❤️ So'z pastga tushib ketsa hayot kamayadi · <b>Esc</b> — pauza</li>
+                            </ul>}
+                        {questions.length > 0 && <button type="button" onClick={start} disabled={starting} className={`${primaryButton} mt-1`}>▶ Boshlash</button>}
+                    </div>}
+            </div>}
+
+            <form onSubmit={submit} className="absolute inset-x-4 bottom-4 z-10 mx-auto flex h-14 max-w-md items-center gap-2 rounded-2xl bg-white p-2 pl-4 text-navy shadow-2xl">
+                <input ref={input} value={text} onChange={e => setText(e.target.value)} disabled={state !== "play"} aria-label="Tarjima"
+                       autoComplete="off" autoCapitalize="off" spellCheck={false}
+                       placeholder="Tarjimasini yozing…" className="h-full min-w-0 flex-1 bg-transparent text-lg font-bold outline-none placeholder:text-slate-400"/>
+                <button type="submit" disabled={state !== "play" || !text.trim()} className="h-full cursor-pointer rounded-xl bg-lime px-4 font-extrabold disabled:cursor-default disabled:opacity-50">Enter</button>
+            </form>
+        </section>}
     </div>;
 }
