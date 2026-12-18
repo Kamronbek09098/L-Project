@@ -265,7 +265,7 @@ export default function RainPage() {
                                          attempts={attempts} replay={replay}/>}
 
         {!loading && !error && state !== "over" && <section ref={field}
-                                                           className={`relative h-[clamp(420px,calc(100dvh-230px),720px)] overflow-hidden rounded-[22px] border-2 bg-navy transition-colors ${flash === "ok" ? "border-lime" : flash === "bad" ? "border-rose-500" : "border-line"}`}>
+                                                           className={`relative h-[clamp(360px,calc(100dvh-330px),720px)] lg:h-[clamp(400px,calc(100dvh-250px),720px)] overflow-hidden rounded-[22px] border-2 bg-navy transition-colors ${flash === "ok" ? "border-lime" : flash === "bad" ? "border-rose-500" : "border-line"}`}>
             <img src="/img/city.jpg" alt="" className="absolute inset-0 size-full object-cover opacity-60"/>
             <div className="absolute inset-0 bg-gradient-to-b from-navy/30 to-navy/70"/>
 

@@ -102,7 +102,7 @@ export default function MatchPage() {
                 : on ? "border-lime bg-lime/20 shadow-[0_0_0_4px_rgba(198,241,53,0.25)]"
                     : "border-line bg-card hover:border-lime/60 hover:-translate-y-0.5";
         return <button key={tile.key} type="button" onClick={() => click(tile)} disabled={ok} aria-pressed={on}
-                       className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-3 py-2 text-center font-extrabold break-words transition disabled:cursor-default ${tile.side === "word" ? "text-lg" : "text-[15px]"} ${look}`}>
+                       className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-3 py-1.5 text-center font-extrabold break-words transition disabled:cursor-default ${tile.side === "word" ? "text-lg" : "text-[15px]"} ${look}`}>
             {ok && <span aria-hidden="true">✓</span>}{tile.text}
         </button>;
     };
@@ -120,16 +120,16 @@ export default function MatchPage() {
         {error && <Failure text={error} retry={() => setRound(round + 1)}/>}
         {!loading && !error && pairs === 0 && <Empty icon="puzzle" title="So'z topilmadi" text="Lug'atda tarjimali so'z yo'q"/>}
 
-        {!loading && !error && pairs > 0 && !done && <section className="rounded-[22px] border border-line bg-card p-4 sm:p-5">
-            <div className="mb-3 grid grid-cols-2 gap-3 text-xs font-extrabold tracking-wider text-muted uppercase sm:gap-5">
+        {!loading && !error && pairs > 0 && !done && <section className="rounded-[22px] border border-line bg-card p-4">
+            <div className="mb-2 grid grid-cols-2 gap-3 text-xs font-extrabold tracking-wider text-muted uppercase sm:gap-5">
                 <span>Inglizcha</span>
                 <span>Tarjima</span>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-5">
-                <div className="flex flex-col gap-2.5">{words.map(button)}</div>
-                <div className="flex flex-col gap-2.5">{translations.map(button)}</div>
+                <div className="flex flex-col gap-2">{words.map(button)}</div>
+                <div className="flex flex-col gap-2">{translations.map(button)}</div>
             </div>
-            <p className="mt-4 text-center text-xs text-muted">{started ? "So'zni bosing, keyin uning tarjimasini tanlang" : "Vaqt birinchi bosishingizdan boshlanadi"}</p>
+            <p className="mt-3 text-center text-xs text-muted">{started ? "So'zni bosing, keyin uning tarjimasini tanlang" : "Vaqt birinchi bosishingizdan boshlanadi"}</p>
         </section>}
 
         {done && <GameReport title={`${result?.time ?? seconds} soniyada topildi`} source="O'yinlar · Juftini top"
