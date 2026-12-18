@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, errorText } from "../api";
 import EssentialWords from "../components/EssentialWords";
@@ -14,7 +14,13 @@ const SORTS = [["az", "A → Z"], ["za", "Z → A"], ["new", "Avval yangilari"],
 // Filtr maydonlari (URL dagi nomi), "sort" faol filtr hisoblanmaydi
 const FILTERS = ["pos", "level", "inBook", "examples"];
 
-// Sahifalar keshi: keyingi sahifa oldindan yuklanadi, qaytganda qayta kutilmaydi
+const LEVEL_NAMES: Record<string, string> = { A1: "Boshlang'ich", A2: "Elementar", B1: "O'rta", B2: "O'rtadan yuqori" };
+
+// Lug'atlar va turkumlar kam o'zgaradi: sessiyada bir marta yuklanadi
+let dictionariesRequest: Promise<Dictionary[]> | null = null;
+let partsRequest: Promise<PartOfSpeech[]> | null = null;
+
+// Sahifalar keshi: qaytganda yoki filtrni qaytarganda qayta yuklanmaydi
 const requests = new Map<string, Promise<Page<WordItem>>>();
 const ready = new Map<string, Page<WordItem>>();
 function fetchPage(queryKey: string, page: number) {
@@ -78,10 +84,16 @@ export default function WordsPage() {
     };
 
     useEffect(() => {
-        api.get<Dictionary[]>("/dictionaries/get-all").then(r => setDictionaries(r.data)).catch(() => setDictionaries([]));
-        api.get<PartOfSpeech[]>("/parts-of-speech/get-all")
-            .then(r => setPartsOfSpeech(new Map(r.data.map(x => [x.id, x]))))
-            .catch(() => setPartsOfSpeech(new Map()));
+        dictionariesRequest ??= api.get<Dictionary[]>("/dictionaries/get-all").then(r => r.data);
+        partsRequest ??= api.get<PartOfSpeech[]>("/parts-of-speech/get-all").then(r => r.data);
+        dictionariesRequest.then(setDictionaries).catch(() => {
+            dictionariesRequest = null;
+            setDictionaries([]);
+        });
+        partsRequest.then(data => setPartsOfSpeech(new Map(data.map(x => [x.id, x])))).catch(() => {
+            partsRequest = null;
+            setPartsOfSpeech(new Map());
+        });
     }, []);
 
     useEffect(() => {
@@ -112,7 +124,6 @@ export default function WordsPage() {
             setWords(data.data);
             setTotal(data.totalCount);
             setNextPage(data.nextPage);
-            if (data.nextPage) fetchPage(queryKey, data.nextPage);
         };
         const cached = ready.get(`${queryKey}#1`);
         if (cached) {
@@ -140,7 +151,6 @@ export default function WordsPage() {
                 if (currentKey.current !== key) return;
                 setWords(prev => [...prev, ...data.data.filter(w => !prev.some(x => x.id === w.id))]);
                 setNextPage(data.nextPage);
-                if (data.nextPage) fetchPage(key, data.nextPage);
             })
             .catch(e => currentKey.current === key && setMoreError(errorText(e)))
             .finally(() => setLoadingMore(false));
@@ -151,7 +161,7 @@ export default function WordsPage() {
         if (!node) return;
         const observer = new IntersectionObserver(entries => {
             if (entries[0].isIntersecting) loadMore();
-        }, { rootMargin: "1500px 0px" });
+        }, { rootMargin: "400px 0px" });
         observer.observe(node);
         return () => observer.disconnect();
     });
@@ -206,7 +216,10 @@ export default function WordsPage() {
                     Filtr
                 </span>
                 <PillSelect label="Daraja" value={filter.level} onChange={v => update({ level: v })}
-                            options={LEVELS.map(level => [level, level])}/>
+                            options={LEVELS.map(level => [level, level, <span className="flex items-center gap-2.5">
+                                <span className={`w-8 rounded-md py-0.5 text-center text-xs font-extrabold ${LEVEL_COLORS[level]}`}>{level}</span>
+                                {LEVEL_NAMES[level]}
+                            </span>])}/>
                 <PillSelect label="Turkum" value={filter.pos} onChange={v => update({ pos: v })}
                             options={[...partsOfSpeech.values()].sort((a, b) => a.position - b.position).map(p => [String(p.id), p.title])}/>
                 <PillSelect label="Kitob" value={filter.inBook} onChange={v => update({ inBook: v })}
@@ -220,13 +233,12 @@ export default function WordsPage() {
                                        className="h-9 cursor-pointer rounded-full px-3 text-sm font-bold text-muted transition hover:bg-chip hover:text-ink">
                     Tozalash ×
                 </button>}
-                <label className="ml-auto flex items-center gap-2 pr-1 text-sm font-semibold text-muted">
+                <div className="ml-auto flex items-center gap-2 text-sm font-semibold text-muted">
                     <span className="hidden sm:inline">Tartib</span>
-                    <select aria-label="Tartib" value={filter.sort || "az"} onChange={e => update({ sort: e.target.value === "az" ? null : e.target.value })}
-                            className="h-9 cursor-pointer rounded-full border border-line bg-card px-3 text-sm font-bold text-ink outline-none focus:border-lime">
-                        {SORTS.map(([key, title]) => <option key={key} value={key}>{title}</option>)}
-                    </select>
-                </label>
+                    <Menu label="Tartib" align="right" text={SORTS.find(([key]) => key === (filter.sort || "az"))?.[1] ?? ""}
+                          value={filter.sort || "az"} options={SORTS.map(([key, title]) => [key, title])}
+                          onChange={key => update({ sort: key === "az" ? null : key })}/>
+                </div>
             </section>
 
             {loading && words.length === 0 && !error && <Loading/>}
@@ -286,14 +298,74 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     </button>;
 }
 
+type Option = [key: string, title: string, view?: ReactNode];
+
 // Ixcham ochiladigan filtr: tanlanganda yashil bo'ladi
-function PillSelect({ label, value, options, onChange }: { label: string; value: string; options: string[][]; onChange: (value: string | null) => void }) {
-    return <label className={`relative flex h-9 items-center rounded-full border text-sm font-bold transition ${value ? "border-lime bg-lime text-navy" : "border-line hover:bg-chip"}`}>
-        <select aria-label={label} value={value} onChange={e => onChange(e.target.value || null)}
-                className="h-full cursor-pointer appearance-none rounded-full bg-transparent pr-8 pl-3.5 outline-none">
-            <option value="">{label}: hammasi</option>
-            {options.map(([key, title]) => <option key={key} value={key}>{label}: {title}</option>)}
-        </select>
-        <svg className="pointer-events-none absolute right-3" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </label>;
+function PillSelect({ label, value, options, onChange }: { label: string; value: string; options: Option[]; onChange: (value: string | null) => void }) {
+    const selected = options.find(([key]) => key === value);
+    return <Menu label={label} active={Boolean(selected)} text={selected ? `${label}: ${selected[1]}` : label} value={value}
+                 options={[["", "Hammasi"], ...options]} onChange={key => onChange(key || null)}/>;
+}
+
+// Ochiladigan ro'yxat: tashqariga bosilsa yoki Esc bosilsa yopiladi, strelkalar bilan yuriladi
+function Menu({ label, text, value, options, onChange, active = false, align = "left" }: {
+    label: string; text: string; value: string; options: Option[]; onChange: (key: string) => void; active?: boolean; align?: "left" | "right";
+}) {
+    const [open, setOpen] = useState(false);
+    const root = useRef<HTMLDivElement>(null);
+    const trigger = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        if (!open) return;
+        const onDown = (e: PointerEvent) => {
+            if (!root.current?.contains(e.target as Node)) setOpen(false);
+        };
+        document.addEventListener("pointerdown", onDown);
+        (root.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]') ?? root.current?.querySelector<HTMLButtonElement>('[role="option"]'))?.focus();
+        return () => document.removeEventListener("pointerdown", onDown);
+    }, [open]);
+
+    const close = () => {
+        setOpen(false);
+        trigger.current?.focus();
+    };
+
+    const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+        if (!open) return;
+        if (e.key === "Escape" || e.key === "Tab") {
+            if (e.key === "Escape") e.preventDefault();
+            setOpen(false);
+            if (e.key === "Escape") trigger.current?.focus();
+            return;
+        }
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        const items = [...(root.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
+        const index = items.indexOf(document.activeElement as HTMLButtonElement);
+        items[(index + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+    };
+
+    return <div ref={root} className="relative" onKeyDown={onKey}>
+        <button ref={trigger} type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${text}`} onClick={() => setOpen(!open)}
+                className={`flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-bold whitespace-nowrap text-ink transition ${active ? "border-lime bg-lime text-navy" : open ? "border-ink/20 bg-chip" : "border-line bg-card hover:bg-chip"}`}>
+            {text}
+            <svg className={`transition-transform ${open ? "rotate-180" : ""}`} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        {open && <div role="listbox" aria-label={label}
+                      className={`animate-pop absolute top-full z-30 mt-2 max-h-80 w-max max-w-[calc(100vw-2rem)] min-w-52 overflow-y-auto rounded-2xl border border-line bg-card p-1.5 shadow-2xl ${align === "right" ? "right-0" : "left-0"}`}>
+            <p className="px-3 pt-1.5 pb-1 text-[11px] font-extrabold tracking-wider text-muted uppercase">{label}</p>
+            {options.map(([key, title, view]) => {
+                const selected = key === value;
+                return <button key={key} type="button" role="option" aria-selected={selected}
+                               onClick={() => {
+                                   if (!selected) onChange(key);
+                                   close();
+                               }}
+                               className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-ink outline-none transition hover:bg-chip focus-visible:bg-chip ${selected ? "bg-lime/15" : ""}`}>
+                    <span className="flex-1">{view ?? title}</span>
+                    <svg className={selected ? "text-lime-700 dark:text-lime" : "invisible"} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>
+                </button>;
+            })}
+        </div>}
+    </div>;
 }

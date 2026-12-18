@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useShallow } from "zustand/shallow";
 import { api, endSession } from "../api";
@@ -65,14 +65,19 @@ function Bell() {
     const [invites, setInvites] = useState<Duel[]>([]);
     const [news, setNews] = useState<Notifications | null>(null);
     const location = useLocation();
+    const loadedAt = useRef(0);
 
     useEffect(() => {
         const load = () => api.get<Notifications>("/notifications").then(r => setNews(r.data)).catch(() => setNews(null));
-        api.get<Duel[]>("/duels/get-all")
-            .then(r => setInvites(r.data.filter(d => d.status === "active" && d.myScore === null)))
-            .catch(() => setInvites([]));
-        load();
         setOpen(false);
+        // Sahifa almashganda bildirishnomalar daqiqada ko'pi bilan bir marta yangilanadi
+        if (Date.now() - loadedAt.current > 60_000) {
+            loadedAt.current = Date.now();
+            api.get<Duel[]>("/duels/get-all")
+                .then(r => setInvites(r.data.filter(d => d.status === "active" && d.myScore === null)))
+                .catch(() => setInvites([]));
+            load();
+        }
         window.addEventListener("tilyor:notifications", load);
         return () => window.removeEventListener("tilyor:notifications", load);
     }, [location.pathname]);
