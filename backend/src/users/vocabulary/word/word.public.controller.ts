@@ -62,10 +62,14 @@ export class WordPublicController {
       query.orderBy('w.normalizedValue', sort === 'za' ? 'DESC' : 'ASC');
     }
 
-    const [words, total] = await query
-      .skip((page - 1) * limit)
-      .take(limit)
-      .getManyAndCount();
+    const [words, total] = await Promise.all([
+      query
+        .clone()
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .getMany(),
+      query.getCount(),
+    ]);
 
     const meanings = words.length ? await Meaning.find({ where: { wordId: In(words.map((x) => x.id)) }, order: { position: 'ASC', id: 'ASC' } }) : [];
     const translations = new Map<number, string>();

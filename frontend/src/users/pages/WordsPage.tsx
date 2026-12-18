@@ -14,6 +14,27 @@ const SORTS = [["az", "A → Z"], ["za", "Z → A"], ["new", "Avval yangilari"],
 // Filtr maydonlari (URL dagi nomi), "sort" faol filtr hisoblanmaydi
 const FILTERS = ["pos", "level", "inBook", "examples"];
 
+// Sahifalar keshi: keyingi sahifa oldindan yuklanadi, qaytganda qayta kutilmaydi
+const requests = new Map<string, Promise<Page<WordItem>>>();
+const ready = new Map<string, Page<WordItem>>();
+function fetchPage(queryKey: string, page: number) {
+    const key = `${queryKey}#${page}`;
+    let request = requests.get(key);
+    if (!request) {
+        if (requests.size > 300) {
+            requests.clear();
+            ready.clear();
+        }
+        request = api.get<Page<WordItem>>("/words/get-all", { params: { ...JSON.parse(queryKey), page } }).then(r => {
+            ready.set(key, r.data);
+            return r.data;
+        });
+        request.catch(() => requests.delete(key));
+        requests.set(key, request);
+    }
+    return request;
+}
+
 export default function WordsPage() {
     const [params, setParams] = useSearchParams();
     const search = params.get("search") ?? "";
@@ -85,16 +106,23 @@ export default function WordsPage() {
         if (essential) return;
         currentKey.current = queryKey;
         let alive = true;
-        setLoading(true);
         setError("");
         setMoreError("");
-        api.get<Page<WordItem>>("/words/get-all", { params: { ...JSON.parse(queryKey), page: 1 } })
-            .then(r => {
-                if (!alive) return;
-                setWords(r.data.data);
-                setTotal(r.data.totalCount);
-                setNextPage(r.data.nextPage);
-            })
+        const show = (data: Page<WordItem>) => {
+            setWords(data.data);
+            setTotal(data.totalCount);
+            setNextPage(data.nextPage);
+            if (data.nextPage) fetchPage(queryKey, data.nextPage);
+        };
+        const cached = ready.get(`${queryKey}#1`);
+        if (cached) {
+            show(cached);
+            setLoading(false);
+            return;
+        }
+        setLoading(true);
+        fetchPage(queryKey, 1)
+            .then(data => alive && show(data))
             .catch(e => alive && setError(errorText(e)))
             .finally(() => alive && setLoading(false));
         return () => {
@@ -107,11 +135,12 @@ export default function WordsPage() {
         if (loading || loadingMore || nextPage === null || moreError) return;
         const key = queryKey;
         setLoadingMore(true);
-        api.get<Page<WordItem>>("/words/get-all", { params: { ...query, page: nextPage } })
-            .then(r => {
+        fetchPage(key, nextPage)
+            .then(data => {
                 if (currentKey.current !== key) return;
-                setWords(prev => [...prev, ...r.data.data.filter(w => !prev.some(x => x.id === w.id))]);
-                setNextPage(r.data.nextPage);
+                setWords(prev => [...prev, ...data.data.filter(w => !prev.some(x => x.id === w.id))]);
+                setNextPage(data.nextPage);
+                if (data.nextPage) fetchPage(key, data.nextPage);
             })
             .catch(e => currentKey.current === key && setMoreError(errorText(e)))
             .finally(() => setLoadingMore(false));
@@ -122,7 +151,7 @@ export default function WordsPage() {
         if (!node) return;
         const observer = new IntersectionObserver(entries => {
             if (entries[0].isIntersecting) loadMore();
-        }, { rootMargin: "600px 0px" });
+        }, { rootMargin: "1500px 0px" });
         observer.observe(node);
         return () => observer.disconnect();
     });
