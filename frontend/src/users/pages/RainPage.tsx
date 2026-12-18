@@ -43,6 +43,7 @@ export default function RainPage() {
     const [lives, setLives] = useState(LIVES);
     const [text, setText] = useState("");
     const [picked, setPicked] = useState<number | null>(null);
+    const [wrongPick, setWrongPick] = useState<number | null>(null);
     const [flash, setFlash] = useState<"ok" | "bad" | null>(null);
     const [result, setResult] = useState<{ xp: number; record: boolean } | null>(null);
     const [attempts, setAttempts] = useState<GameAttempt[]>([]);
@@ -234,17 +235,24 @@ export default function RainPage() {
 
     const choose = (drop: Drop, index: number) => {
         const current = live.current.find(d => d.id === drop.id);
-        if (!current || current.tried.includes(index)) return;
+        if (!current || wrongPick !== null) return;
         if (index === current.q.answer) {
             hit(current, false);
             setPicked(null);
             input.current?.focus();
             return;
         }
-        // Noto'g'ri variant: so'z yo'qolmaydi, tushishda davom etadi; variant qizil bo'lib qoladi
+        // Noto'g'ri variant: bir zum qizil ko'rinadi, oyna yopiladi; so'z belgisiz tushishda davom etadi
+        if (wrongPick !== null) return;
         put(live.current.map(d => d.id === current.id ? { ...d, tried: [...d.tried, index] } : d));
         setCombo(0);
         blink("bad");
+        setWrongPick(index);
+        setTimeout(() => {
+            setWrongPick(null);
+            setPicked(p => p === current.id ? null : p);
+            input.current?.focus();
+        }, 450);
     };
 
     const active = drops.find(d => d.id === picked);
@@ -292,7 +300,7 @@ export default function RainPage() {
 
             {drops.map(d => <button key={d.id} type="button" onClick={() => setPicked(picked === d.id ? null : d.id)} disabled={state !== "play"}
                                     style={{ left: `${d.x}%`, top: TOP + d.y * track }}
-                                    className={`absolute cursor-pointer rounded-xl border px-4 py-2 text-lg font-extrabold whitespace-nowrap backdrop-blur transition-colors ${d.bonus ? "border-lime/60 bg-lime/80 text-navy" : "border-white/30 bg-white/15 text-white hover:bg-white/25"} ${picked === d.id ? "ring-4 ring-violet" : d.tried.length ? "ring-2 ring-rose-500" : ""}`}>
+                                    className={`absolute cursor-pointer rounded-xl border px-4 py-2 text-lg font-extrabold whitespace-nowrap backdrop-blur transition-colors ${d.bonus ? "border-lime/60 bg-lime/80 text-navy" : "border-white/30 bg-white/15 text-white hover:bg-white/25"} ${picked === d.id ? "ring-4 ring-violet" : ""}`}>
                 {d.q.word}
                 {d.bonus && <span className="ml-1.5 text-xs">×2</span>}
             </button>)}
@@ -300,15 +308,10 @@ export default function RainPage() {
             {state === "play" && active && <div className="animate-pop absolute inset-x-4 top-16 z-20 mx-auto grid max-w-xl grid-cols-2 gap-2 rounded-2xl bg-card/95 p-3 text-ink shadow-2xl">
                 <p className="col-span-2 flex items-center gap-2 text-sm font-extrabold">
                     <span className="flex-1">"{active.q.word}" tarjimasi</span>
-                    {active.tried.length > 0
-                        ? <span className="text-xs font-bold text-rose-500">Noto'g'ri — yana urinib ko'ring</span>
-                        : <span className="text-xs font-bold text-muted">yarim ball · Esc — yopish</span>}
+                    <span className="text-xs font-bold text-muted">yarim ball · Esc — yopish</span>
                 </p>
-                {active.q.options.map((o, i) => {
-                    const wrong = active.tried.includes(i);
-                    return <button key={i} type="button" onClick={() => choose(active, i)} disabled={wrong} aria-label={wrong ? `${o} — noto'g'ri` : o}
-                                   className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold transition ${wrong ? "cursor-not-allowed border-rose-500/50 bg-rose-500/10 text-rose-500 line-through" : "cursor-pointer border-line hover:border-lime hover:bg-lime/10"}`}>{o}</button>;
-                })}
+                {active.q.options.map((o, i) => <button key={i} type="button" onClick={() => choose(active, i)} disabled={wrongPick !== null}
+                                                        className={`min-h-11 cursor-pointer rounded-xl border px-3 py-2 text-sm font-bold transition disabled:cursor-default ${wrongPick === i ? "animate-pulse border-rose-500 bg-rose-500/15 text-rose-500" : "border-line hover:border-lime hover:bg-lime/10"}`}>{o}</button>)}
             </div>}
 
             {(state === "ready" || state === "paused") && <div className="absolute inset-0 z-30 grid place-items-center bg-navy/65 p-6 text-center text-white backdrop-blur-sm">
