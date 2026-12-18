@@ -45,6 +45,22 @@ export function EssentialKeys(book: number) {
   return [...new Set(ENTRIES.filter((x) => x.book === book).map((x) => x.key))];
 }
 
+let leveled: Promise<void> | null = null;
+
+// So'zlarning darajasi (A1, A2, ...) bo'sh yoki boshqacha bo'lsa yoziladi, har ishga tushganda bir marta tekshiriladi
+export function ApplyLevels(): Promise<void> {
+  leveled ??= (async () => {
+    for (const level of Object.keys(LEVELS)) {
+      const keys = [...WORD_LEVEL].filter(([, x]) => x === level).map(([word]) => word);
+      await Word.update({ normalizedValue: In(keys), level: Raw((a) => `(${a} IS NULL OR ${a} <> :level)`, { level }) }, { level });
+    }
+  })().catch((error) => {
+    leveled = null;
+    throw error;
+  });
+  return leveled;
+}
+
 let seeded: Promise<number> | null = null;
 
 // So'zlar lug'atda bo'lmasa bir marta qo'shiladi, lug'at id si qaytadi
@@ -63,12 +79,6 @@ function SeedEssential(): Promise<number> {
 
       const existing = await m.find(Word, { where: { dictionaryId: dictionary.id, normalizedValue: In(ENTRIES.map((x) => x.key)) } });
       const known = new Set(existing.map((x) => x.normalizedValue));
-      // So'zlarning darajasi (A1, A2, ...) faqat o'zgarganlari yoziladi
-      for (const level of Object.keys(LEVELS)) {
-        const keys = [...WORD_LEVEL].filter(([, x]) => x === level).map(([word]) => word);
-        await m.update(Word, { dictionaryId: dictionary.id, normalizedValue: In(keys), level: Raw((a) => `(${a} IS NULL OR ${a} <> :level)`, { level }) }, { level });
-      }
-
       const missing = [...new Map(ENTRIES.filter((x) => !known.has(x.key)).map((x) => [x.key, x])).values()];
       if (!missing.length) return dictionary.id;
 
@@ -120,6 +130,7 @@ export class EssentialPublicController {
   async getAll(@Query('book') book?: string) {
     const number = BOOKS[Number(book)] ? Number(book) : 1;
     const dictionaryId = await SeedEssential();
+    await ApplyLevels();
     const ids = await UnitWords(dictionaryId);
 
     return {

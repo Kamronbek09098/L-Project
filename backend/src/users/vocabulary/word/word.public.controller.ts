@@ -4,7 +4,7 @@ import { In } from 'typeorm';
 import { Example } from '../entities/example.entity.js';
 import { Meaning } from '../entities/meaning.entity.js';
 import { Translation } from '../entities/translation.entity.js';
-import { EssentialKeys } from '../essential/essential.public.controller.js';
+import { ApplyLevels, EssentialKeys } from '../essential/essential.public.controller.js';
 import { plainToInstance } from 'class-transformer';
 import { WordListDto } from './dtos/word.list.dto.js';
 import { WordFilterDto } from './dtos/word.filter.dto.js';
@@ -15,6 +15,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 export class WordPublicController {
   @Get('get-all')
   async getAll(@Query() filter: WordFilterDto) {
+    await ApplyLevels();
     const page = filter.page ?? 1;
     const limit = filter.limit ?? 50;
 
