@@ -30,8 +30,7 @@ export default function GamesPage() {
     // Top 5 va o'zingiz (agar 5 likda bo'lmasangiz)
     const shown = [...members.slice(0, 5), ...(mine && mine.rank > 5 ? [mine] : [])];
 
-    return <div className="grid gap-5 xl:grid-cols-[1fr_290px]">
-        <div className="flex min-w-0 flex-col gap-5">
+    return <div className="flex min-w-0 flex-col gap-5">
             <PageHead title="O'yinlar" text="Har bir o'yin so'zlaringizni mustahkamlaydi va XP beradi"/>
 
             <Link to="/games/rain" className="group relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#3B2FD0] via-[#5B3FE8] to-[#8B5CF6] p-6 text-white transition hover:shadow-[0_20px_50px_rgba(91,63,232,0.35)]">
@@ -52,7 +51,7 @@ export default function GamesPage() {
                 {GAMES.map(g => {
                     const record = g.record();
                     return <Link key={g.to} to={g.to}
-                                 className={`group flex min-h-48 flex-col gap-1 rounded-[22px] bg-gradient-to-br p-4 text-white transition hover:-translate-y-1 hover:shadow-xl ${g.look}`}>
+                                 className={`group flex min-h-40 flex-col sm:min-h-48 gap-1 rounded-[22px] bg-gradient-to-br p-4 text-white transition hover:-translate-y-1 hover:shadow-xl ${g.look}`}>
                         <div className="flex items-start justify-between gap-2">
                             <Icon name={g.icon} size={56} className="transition group-hover:scale-110"/>
                             {record && <span className="flex items-center gap-1 rounded-full bg-navy/30 px-2.5 py-1 text-xs font-extrabold"><Icon name="trophy" size={14}/>{record}</span>}
@@ -60,42 +59,69 @@ export default function GamesPage() {
                         <span className="flex-1"/>
                         <span className="text-lg font-extrabold">{g.title}</span>
                         <span className="text-sm text-white/85">{g.text}</span>
-                        <span className="mt-1 text-xs font-bold text-white/65">{g.meta}</span>
+                        <span className="mt-1 flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-white/65">{g.meta}</span>
+                            <span className="grid size-9 place-items-center rounded-full bg-white/20 text-sm transition group-hover:bg-lime group-hover:text-navy" aria-hidden="true">▶</span>
+                        </span>
                     </Link>;
                 })}
             </div>
 
-            <Card className="flex flex-wrap items-center gap-4">
-                <div className="flex items-center">
-                    {me && <Avatar user={me.user} size={52} ring/>}
-                    <Icon name="gamepad" size={36} className="-mx-1 z-10"/>
-                    {invite ? <Avatar user={invite.rival} size={52}/> : <span className="grid size-13 place-items-center rounded-full bg-chip text-2xl">?</span>}
-                </div>
-                <div className="min-w-0 flex-1">
-                    <p className="text-lg font-extrabold">Jonli duel</p>
-                    <p className="text-sm text-muted">
-                        {invite ? `${fullName(invite.rival)} sizni kutyapti · ${invite.questionCount} savol` : "Do'stingizni chaqiring · 5–20 savol"}
-                        {won > 0 && ` · ${won} ta g'alaba`}
+            <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+                {/* Jonli duel */}
+                <section className="relative flex flex-col overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-[#1E1B4B] via-navy to-navy p-6 text-white">
+                    <div className="absolute -top-20 -right-16 size-56 rounded-full bg-lime/20 blur-3xl"/>
+                    <div className="absolute -bottom-24 -left-16 size-56 rounded-full bg-violet/30 blur-3xl"/>
+                    <div className="relative flex items-center gap-3">
+                        <Icon name="gamepad" size={28}/>
+                        <h2 className="flex-1 text-xl font-extrabold">Jonli duel</h2>
+                        {won > 0 && <span className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-extrabold"><Icon name="trophy" size={14}/>{won} ta g'alaba</span>}
+                    </div>
+                    <div className="relative my-5 flex items-center justify-center gap-4">
+                        <div className="flex flex-col items-center gap-1.5">
+                            {me && <Avatar user={me.user} size={64} ring/>}
+                            <span className="max-w-24 truncate text-xs font-bold text-white/70">Siz</span>
+                        </div>
+                        <span className="rounded-full bg-lime px-3 py-1 text-sm font-extrabold text-navy">VS</span>
+                        <div className="flex flex-col items-center gap-1.5">
+                            {invite ? <Avatar user={invite.rival} size={64}/> : <span className="grid size-16 place-items-center rounded-full border-2 border-dashed border-white/30 text-2xl font-extrabold text-white/60">?</span>}
+                            <span className="max-w-24 truncate text-xs font-bold text-white/70">{invite ? fullName(invite.rival) : "Raqib"}</span>
+                        </div>
+                    </div>
+                    <p className="relative text-center text-sm text-white/75">
+                        {invite ? `${fullName(invite.rival)} sizni kutyapti · ${invite.questionCount} savol` : "Do'stingizni chaqiring — ikkalangizga bir xil savollar beriladi"}
                     </p>
-                </div>
-                <Link to="/games/duel" className="flex h-11 items-center rounded-2xl bg-lime px-5 font-extrabold text-navy hover:brightness-105">{invite ? "Qabul qilish" : "Duel boshlash"}</Link>
-            </Card>
-        </div>
+                    <Link to="/games/duel" className="relative mx-auto mt-4 flex h-11 items-center rounded-2xl bg-lime px-6 font-extrabold text-navy transition hover:brightness-105">
+                        {invite ? "Qabul qilish" : "Duel boshlash"}
+                    </Link>
+                </section>
 
-        <aside className="flex flex-col gap-5">
-            <Card>
-                <CardTitle>{league?.league ? leagueName(league.league.title) : "Liga"}</CardTitle>
-                {shown.length === 0 && <p className="text-sm text-muted">O'ynang va XP yig'ing — haftalik reytingda ko'rinasiz.</p>}
-                <ul className="flex flex-col gap-1">
-                    {shown.map(m => <li key={m.user.id} className={`flex items-center gap-3 rounded-xl px-2 py-2 ${m.isMe ? "bg-chip" : ""}`}>
-                        <span className="w-5 text-sm font-bold text-muted">{m.rank}</span>
-                        <Avatar user={m.user} size={30}/>
-                        <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{m.user.firstName}{m.isMe && " (siz)"}</span>
-                        <span className="text-sm font-bold">{number(m.weeklyXp)} XP</span>
-                    </li>)}
-                </ul>
-                <Link to="/league" className="mt-3 block text-sm font-extrabold text-accent">To'liq jadval →</Link>
-            </Card>
-        </aside>
-    </div>;
+                {/* Haftalik liga */}
+                <Card className="flex flex-col">
+                    <CardTitle right={mine && <span className="rounded-full bg-lime/20 px-2.5 py-1 text-xs font-extrabold text-lime-700 dark:text-lime">{mine.rank}-o'rin</span>}>
+                        {league?.league ? leagueName(league.league.title) : "Haftalik liga"}
+                    </CardTitle>
+                    {shown.length === 0
+                        ? <p className="mb-4 text-sm text-muted">O'ynang va XP yig'ing — haftalik reytingda ko'rinasiz.</p>
+                        : <ul className="mb-4 flex flex-col gap-1">
+                            {shown.map(m => <li key={m.user.id} className={`flex items-center gap-3 rounded-xl px-2.5 py-2 ${m.isMe ? "bg-lime/15 ring-1 ring-lime/40" : ""}`}>
+                                <span className={`grid size-6 place-items-center rounded-full text-xs font-extrabold ${m.rank === 1 ? "bg-amber-400 text-navy" : m.rank === 2 ? "bg-slate-300 text-navy" : m.rank === 3 ? "bg-orange-300 text-navy" : "text-muted"}`}>{m.rank}</span>
+                                <Avatar user={m.user} size={30}/>
+                                <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{m.user.firstName}{m.isMe && " (siz)"}</span>
+                                <span className="text-sm font-bold tabular-nums">{number(m.weeklyXp)} XP</span>
+                            </li>)}
+                        </ul>}
+                    {/* Haftalik natijangiz */}
+                    <div className="mt-auto flex items-center gap-4 rounded-2xl bg-chip p-4 pt-4">
+                        <Icon name="trophy" size={40}/>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-muted">Bu hafta to'plaganingiz</p>
+                            <p className="text-2xl font-extrabold tabular-nums">{number(mine?.weeklyXp ?? 0)} XP</p>
+                            {(league?.promoteCount ?? 0) > 0 && <p className="text-xs text-muted">Top {league?.promoteCount} keyingi ligaga chiqadi</p>}
+                        </div>
+                    </div>
+                    <Link to="/league" className="mt-3 block text-sm font-extrabold text-accent">To'liq jadval →</Link>
+                </Card>
+            </div>
+        </div>;
 }
